@@ -573,6 +573,22 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
   .cap-grid{grid-template-columns:repeat(2,1fr)}
   .brand span{display:none}
 }
+
+/* 手机宽度：顶栏与各工具条改为可换行，避免横向溢出 */
+@media (max-width:600px){
+  .topbar{flex-wrap:wrap;row-gap:8px;padding:8px 10px}
+  .topbar .spacer{display:none}
+  .brand{flex:1 1 auto;min-width:0}
+  .brand b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .panel-h{flex-wrap:wrap;row-gap:6px}
+  .toolbar .search{flex:1 1 100%}
+  .alb-bar{flex-wrap:wrap;row-gap:6px}
+  .alb-bar select{flex:1 1 100%;min-width:0}
+  .cap-top{flex-wrap:wrap;row-gap:6px}
+  .cap-num{font-size:17px}
+  .alb-acts .btn{flex:1 1 auto;justify-content:center}
+  .cap-set{font-size:10px;gap:6px}
+}
 </style>
 </head>
 <body>
