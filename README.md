@@ -1,102 +1,104 @@
-# MD 刻录排曲 · MD Tracklist Studio
+# MD Tracklist Studio
 
-**在线直接用：https://sherlock721.github.io/md-tracklist/**
+**English** · [简体中文](README.zh-CN.md)
 
-给 **MiniDisc（MD）SP 模式刻录** 用的本地音乐播放器 + 专辑时长核算工具。
+**Live app: https://sherlock721.github.io/md-tracklist/**
 
-MD 碟片的容量不是按文件体积算的，而是**按时间**：SP 模式下 74 分钟碟就是 74:00，80 分钟碟就是 80:00。刻一张碟之前，你需要知道这一批曲子加起来够不够放——这个工具就是干这件事的。
+A local music player and album duration calculator for **MiniDisc (MD) SP-mode burning**.
 
-单文件、零依赖、纯原生 JS，双击就能用。
+MD capacity isn't measured in megabytes — it's measured in **time**. In SP mode a 74-minute disc is exactly 74:00, and an 80-minute disc is exactly 80:00. Before you burn, you need to know whether the tracks you picked actually fit. That's the one job this tool does.
 
-## 为什么不用普通播放器
+Single file, zero dependencies, vanilla JavaScript. Double-click to run.
 
-普通播放器只告诉你"这批歌有 320MB"。MD 要的是"这批歌 68 分 12 秒，80 分钟碟还剩 11 分 48 秒，第 17 首开始就超了"。
+## Why not just use a normal player
 
-而且**不能掐着秒数刻满**：机器在每首之间要写曲目标记和间隙，碟尾太满容易刻坏。所以核算里默认扣掉：
+A normal player tells you "this batch is 320 MB". MD wants to know "this batch runs 68:12, an 80-minute disc has 11:48 left, and track 17 is where it overflows."
 
-- **安全余量 30 秒**（整张碟）
-- **每曲开销 1 秒**（模拟 TOC 条目与曲间空隙）
+And you can't fill a disc to the last second. The recorder has to write a track marker and a gap between tracks, and a disc crammed right to the rim tends to burn badly. So the budget subtracts two reserves by default:
 
-两个值都能在界面上调。
+- **Safety margin: 30 s** (applied once to the whole disc)
+- **Per-track overhead: 1 s** (TOC entry plus inter-track gap)
 
-## 功能
+Both values are adjustable in the UI.
 
-**播放**
-- 支持 mp3 / flac / wav
-- 播放、暂停、上一首、下一首、进度拖动、音量
-- 顺序 / 列表循环 / 单曲循环 / 随机
-- 快捷键：空格播放暂停、`←` `→` 前后 5 秒、`Shift + ←` `→` 切换曲目
+## Features
 
-**曲库**
-- 拖文件或整个文件夹进来，也可以从系统里直接拖拽目录
-- 自动读 ID3v2 / FLAC Vorbis Comment / WAV LIST-INFO 标签
-- 没标签则从文件名推断（`歌手 - 歌名`、`01 歌名` 等）
-- 读不到或读错，可以手动改标题 / 艺术家 / 时长
+**Playback**
+- mp3 / flac / wav
+- Play, pause, previous, next, seek, volume
+- Sequential, repeat-all, repeat-one, shuffle
+- Keyboard: `Space` play/pause, `←` `→` seek 5 s, `Shift + ←` `→` previous/next track
 
-**排序**
-- 按标题、艺术家、专辑、时长、导入顺序排序
-- 一键切换升序 / 降序，中文按拼音排
-- 搜索框同时匹配标题、艺术家、专辑和标签
+**Library**
+- Drag in files, multi-selections, or whole folders
+- Reads ID3v2, FLAC Vorbis Comments, and WAV LIST-INFO tags automatically
+- Falls back to filename parsing (`Artist - Title`, `01 Title`, and similar)
+- Any title, artist, or duration can be corrected by hand
 
-**标签**
-- 给任意曲目打标签，比如 经典 / 怀旧 / 日韩 / citypop，标签自己输
-- 标签栏按使用次数排列，支持多选叠加筛选（经典 + 怀旧 = 两个都有的）
-- 点曲目下方的小标签，可以直接按它筛选
-- 多选后批量打标签：`⌘/Ctrl + 点击` 逐个选，`Shift + 点击` 连选
-- 批量打标签时，勾选的会加到每一首上，取消勾选共同标签则从每首移除
+**Sorting**
+- Sort by title, artist, album, duration, or import order
+- One-click ascending / descending; Chinese sorts by pinyin
+- Search matches title, artist, album, and tags at the same time
 
-**外观**
-- 四套皮肤：暗色（台机）、灰色、白色、护眼（米黄纸感）
-- 选择会记住，下次打开还是这套
+**Tags**
+- Tag any track — 经典, 怀旧, citypop, whatever. Tags are free-form
+- The tag bar orders tags by usage; selecting several filters with AND (`经典` + `怀旧` = tracks that have both)
+- Click a tag chip on a track row to filter by it directly
+- Batch tagging: `⌘/Ctrl + click` to pick tracks individually, `Shift + click` for a range
+- When batch tagging, checked tags are added to every selected track; unchecking a tag shared by all of them removes it — each track's own unique tags are left alone
 
-**专辑（自定义碟）**
-- 新建、改名、复制、删除多张专辑
-- 拖拽或点 `＋` 加入曲目，拖拽行调整顺序
-- 实时统计曲目数与总时长
-- **逐曲累计时长**：直接看出第几首会撞到碟尾，超出的行会变暗
-- 智能补满：按剩余空间自动挑歌塞满
-- 导出曲目清单（TXT）或 CSV，用来写碟片标签
+**Appearance**
+- Four themes: dark, grey, light, and a warm sepia eye-care mode
+- Your choice is remembered across sessions
 
-**容量核算**
-- 60 / 74 / 80 分钟碟一键切换
-- 剩余时间、纯音频时长、预留开销、占用百分比
-- 超容量时变红并提示"需要删掉约 X 分 X 秒"，如果换 80 分钟碟能放下会直接建议换碟
+**Albums (custom discs)**
+- Create, rename, duplicate, and delete multiple albums
+- Drag tracks in or click `＋`; drag rows to reorder
+- Live track count and total duration
+- **Running total per track**: see exactly which track hits the end of the disc; overflowing rows dim out
+- Auto-fill: picks tracks to fill the remaining space
+- Export the tracklist as TXT or CSV, ready for writing the disc label
 
-## 用法
+**Capacity accounting**
+- One-click switch between 60 / 74 / 80-minute discs
+- Remaining time, pure audio time, reserved overhead, and percentage used
+- When over capacity the gauge turns red and tells you either "delete about X min Y s" or, if an 80-minute disc would fit it, suggests switching discs
 
-直接双击 `index.html`，或者：
+## Usage
+
+Open `index.html` directly, or serve it:
 
 ```bash
 python3 -m http.server 8000
-# 打开 http://localhost:8000
+# then open http://localhost:8000
 ```
 
-推荐用本地服务器打开：Safari 在 `file://` 下会拒绝写入 localStorage，用 `file://` 打开时数据不会自动保存（页面会提示）。Chrome 一般没这个限制。
+Serving over HTTP is recommended: Safari refuses to write to `localStorage` on `file://`, so data won't be saved automatically when opened that way (the app warns you). Chrome generally has no such restriction.
 
-### 发布到 GitHub Pages
+### Deploying to GitHub Pages
 
-整个仓库就一个 `index.html`，推到 GitHub 后在仓库 Settings → Pages 里选 `main` 分支根目录即可。
+The repo is a single `index.html`, so just point Pages at the `main` branch root (Settings → Pages).
 
-## 关于数据保存
+## About data persistence
 
-- 曲目信息、时长、专辑结构存在 localStorage，关掉浏览器不丢。
-- **音频文件本身不会被存进去**（一张无损碟几百 MB，浏览器存不下）。刷新后曲目还在、时长统计照常可用，但点播放会提示未挂载——点右上角「重新挂载」重新选一次文件/文件夹，靠文件名和大小自动对上。
-- 换电脑或清了缓存，用「备份」导出 JSON，再用「恢复」读回来。
+- Track info, durations, and album structure live in `localStorage` and survive closing the browser.
+- **Audio files themselves are not stored** — a single lossless disc can run to hundreds of megabytes, which the browser can't hold. After a refresh your tracks and duration math still work, but playback will report the file as unmounted. Click "重新挂载" (remount) in the top right and pick the file or folder again; tracks are matched back by filename and size.
+- Moving machines or clearing the cache: use Backup to export JSON, then Restore to load it back.
 
-## 支持与不支持
+## Format support
 
-| 格式 | 播放 | 标签 |
+| Format | Playback | Tags |
 |---|---|---|
-| mp3 | ✓ | ID3v2.2 / 2.3 / 2.4（含 GBK 兼容） |
-| flac | ✓ | Vorbis Comment + STREAMINFO 算时长 |
-| wav | ✓ | LIST-INFO / 内嵌 ID3 |
+| mp3 | ✓ | ID3v2.2 / 2.3 / 2.4 (including GBK fallback) |
+| flac | ✓ | Vorbis Comments, duration from STREAMINFO |
+| wav | ✓ | LIST-INFO / embedded ID3 |
 | ape / wma / dsf / m4a | ✗ | — |
 
-老中文 MP3 里 ID3 标称 `ISO-8859-1` 但实际塞的是 GBK 字节很常见，代码里做了探测：能按 GBK 解出汉字就用 GBK，否则退回 latin1。
+Older Chinese MP3s very often declare `ISO-8859-1` in ID3 while actually storing GBK bytes. The parser probes for this: if the bytes decode to valid Chinese under GBK it uses GBK, otherwise it falls back to latin1.
 
-## 浏览器
+## Browsers
 
-Chrome / Edge / Safari 新版都可以。用的是原生 `<audio>`、File API、Drag & Drop，没有构建步骤，没有第三方库。
+Current Chrome, Edge, and Safari. Built on the native `<audio>` element, the File API, and drag and drop — no build step, no third-party libraries.
 
 ## License
 
