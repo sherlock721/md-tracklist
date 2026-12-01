@@ -10,6 +10,22 @@ MD capacity isn't measured in megabytes — it's measured in **time**. In SP mod
 
 Single file, zero dependencies, vanilla JavaScript. Double-click to run.
 
+![MD Tracklist Studio — English interface, dark theme](docs/screenshots/en-dark.png)
+
+| Light theme | Sepia eye-care theme |
+|---|---|
+| ![Light theme](docs/screenshots/en-light.png) | ![Sepia eye-care theme](docs/screenshots/zh-eye.png) |
+
+Push a disc over capacity and the gauge turns red, telling you exactly how much to remove:
+
+![Over-capacity warning](docs/screenshots/en-over.png)
+
+## Language
+
+The interface ships in **Chinese and English**. Use the **中 / EN** switch in the top right corner, right next to the theme dots — it takes effect immediately and the choice is remembered along with everything else.
+
+The UI language is independent of your data: track titles, artist names and tags are never translated.
+
 ## Why not just use a normal player
 
 A normal player tells you "this batch is 320 MB". MD wants to know "this batch runs 68:12, an 80-minute disc has 11:48 left, and track 17 is where it overflows."
@@ -49,7 +65,8 @@ Both values are adjustable in the UI.
 
 **Appearance**
 - Four themes: dark, grey, light, and a warm sepia eye-care mode
-- Your choice is remembered across sessions
+- Bilingual interface — Chinese and English, switched from the top right corner
+- Both choices are remembered across sessions
 
 **Albums (custom discs)**
 - Create, rename, duplicate, and delete multiple albums

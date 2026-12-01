@@ -265,6 +265,16 @@ input,select{font:inherit;color:inherit}
 .theme-seg button[data-theme="grey"] i{background:#6f757b}
 .theme-seg button[data-theme="light"] i{background:#fbfcfd}
 .theme-seg button[data-theme="eye"] i{background:#e9e6d8}
+.lang-seg{
+  display:flex;gap:2px;padding:2px;border-radius:8px;flex:none;
+  background:var(--field-deep);border:1px solid var(--line);
+}
+.lang-seg button{
+  min-width:27px;height:20px;border-radius:5px;padding:0 5px;
+  font-size:11px;font-weight:700;letter-spacing:.02em;color:var(--txt-3);
+  font-family:var(--sans);
+}
+.lang-seg button.on{background:var(--btn-h);color:var(--txt);box-shadow:inset 0 0 0 1px var(--line-2)}
 
 /* ---------- 通用按钮 ---------- */
 .btn{
@@ -572,45 +582,49 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
   <header class="topbar">
     <div class="logo"><i></i></div>
     <div class="brand">
-      <b>MD 刻录排曲</b>
+      <b data-i18n="brand.name">MD 刻录排曲</b>
       <span>SP Mode · Time Budgeter</span>
     </div>
     <div class="spacer"></div>
-    <div class="theme-seg" id="themeSeg" title="切换皮肤">
-      <button data-theme="dark" title="暗色 · 台机"><i></i></button>
-      <button data-theme="grey" title="灰色"><i></i></button>
-      <button data-theme="light" title="白色"><i></i></button>
-      <button data-theme="eye" title="护眼 · 米黄"><i></i></button>
+    <div class="lang-seg" id="langSeg" title="切换语言" data-i18n-title="lang.switch">
+      <button data-lang="zh">中</button>
+      <button data-lang="en">EN</button>
     </div>
-    <button class="btn" id="btnRemount" title="重新选择音频文件，恢复播放能力（时长数据不需要）">
+    <div class="theme-seg" id="themeSeg" title="切换皮肤" data-i18n-title="theme.switch">
+      <button data-theme="dark" title="暗色 · 台机" data-i18n-title="theme.dark"><i></i></button>
+      <button data-theme="grey" title="灰色" data-i18n-title="theme.grey"><i></i></button>
+      <button data-theme="light" title="白色" data-i18n-title="theme.light"><i></i></button>
+      <button data-theme="eye" title="护眼 · 米黄" data-i18n-title="theme.eye"><i></i></button>
+    </div>
+    <button class="btn" id="btnRemount" title="重新选择音频文件，恢复播放能力（时长数据不需要）" data-i18n-title="btn.remount.title">
       <svg class="ic" viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6a6 6 0 1 1-6 6H4a8 8 0 1 0 8-8z"/></svg>
-      重新挂载
+      <span data-i18n="btn.remount">重新挂载</span>
     </button>
-    <button class="btn ghost" id="btnBackup" title="导出 JSON 备份">备份</button>
-    <button class="btn ghost" id="btnRestore" title="从 JSON 备份恢复">恢复</button>
+    <button class="btn ghost" id="btnBackup" title="导出 JSON 备份" data-i18n-title="btn.backup.title"><span data-i18n="btn.backup">备份</span></button>
+    <button class="btn ghost" id="btnRestore" title="从 JSON 备份恢复" data-i18n-title="btn.restore.title"><span data-i18n="btn.restore">恢复</span></button>
   </header>
 
   <main class="main">
     <!-- 曲库 -->
     <section class="panel">
       <div class="panel-h">
-        <h2>曲库</h2>
+        <h2 data-i18n="lib.title">曲库</h2>
         <span class="badge" id="libCount">0 首</span>
         <span class="imp-status" id="impStatus"></span>
         <div class="spacer"></div>
-        <button class="btn" id="btnImportFile">导入文件</button>
-        <button class="btn" id="btnImportDir">导入文件夹</button>
+        <button class="btn" id="btnImportFile" data-i18n="lib.importFile">导入文件</button>
+        <button class="btn" id="btnImportDir" data-i18n="lib.importDir">导入文件夹</button>
       </div>
       <div class="toolbar">
-        <input class="search" id="search" type="search" placeholder="搜索标题或艺术家…" autocomplete="off">
-        <select class="sel" id="sortSel" title="排序字段">
-          <option value="added">导入顺序</option>
-          <option value="title">标题</option>
-          <option value="artist">艺术家</option>
-          <option value="album">专辑</option>
-          <option value="duration">时长</option>
+        <input class="search" id="search" type="search" placeholder="搜索标题或艺术家…" data-i18n-ph="lib.search" autocomplete="off">
+        <select class="sel" id="sortSel" title="排序字段" data-i18n-title="sort.field">
+          <option value="added" data-i18n="sort.added">导入顺序</option>
+          <option value="title" data-i18n="sort.title">标题</option>
+          <option value="artist" data-i18n="sort.artist">艺术家</option>
+          <option value="album" data-i18n="sort.album">专辑</option>
+          <option value="duration" data-i18n="sort.duration">时长</option>
         </select>
-        <button class="dir-btn" id="btnDir" title="升序 / 降序">↑</button>
+        <button class="dir-btn" id="btnDir" title="升序 / 降序" data-i18n-title="sort.dir">↑</button>
       </div>
       <div class="sel-bar" id="selBar" hidden></div>
       <div class="tag-bar" id="tagBar" hidden></div>
@@ -620,17 +634,17 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
     <!-- 专辑 -->
     <section class="panel">
       <div class="panel-h">
-        <h2>专辑</h2>
+        <h2 data-i18n="alb.title">专辑</h2>
         <span class="badge" id="albCount">0 首</span>
         <div class="spacer"></div>
-        <button class="btn" id="btnNewAlbum">新建</button>
+        <button class="btn" id="btnNewAlbum" data-i18n="alb.new">新建</button>
       </div>
 
       <div class="alb-bar">
         <select id="albumSel"></select>
-        <button class="btn ghost" id="btnRenameAlbum" title="重命名">改名</button>
-        <button class="btn ghost" id="btnCopyAlbum" title="复制专辑">复制</button>
-        <button class="btn ghost danger" id="btnDelAlbum" title="删除专辑">删除</button>
+        <button class="btn ghost" id="btnRenameAlbum" title="重命名" data-i18n-title="alb.rename.title" data-i18n="alb.rename">改名</button>
+        <button class="btn ghost" id="btnCopyAlbum" title="复制专辑" data-i18n-title="alb.copy.title" data-i18n="alb.copy">复制</button>
+        <button class="btn ghost danger" id="btnDelAlbum" title="删除专辑" data-i18n-title="alb.del.title" data-i18n="alb.del">删除</button>
       </div>
 
       <!-- 容量核算 -->
@@ -648,31 +662,29 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
           <div class="gauge-marks"></div>
         </div>
         <div class="cap-grid">
-          <div class="cap-cell"><u>剩余</u><b id="capRemain">74:00</b></div>
-          <div class="cap-cell"><u>纯音频</u><b id="capAudio">0:00</b></div>
-          <div class="cap-cell"><u>预留</u><b id="capReserve">0:00</b></div>
-          <div class="cap-cell"><u>占用</u><b id="capPct">0%</b></div>
+          <div class="cap-cell"><u data-i18n="cap.remain">剩余</u><b id="capRemain">74:00</b></div>
+          <div class="cap-cell"><u data-i18n="cap.audio">纯音频</u><b id="capAudio">0:00</b></div>
+          <div class="cap-cell"><u data-i18n="cap.reserve">预留</u><b id="capReserve">0:00</b></div>
+          <div class="cap-cell"><u data-i18n="cap.pct">占用</u><b id="capPct">0%</b></div>
         </div>
         <div class="cap-set">
-          <label>安全余量 <input id="setMargin" type="number" min="0" max="600" step="5"> 秒</label>
-          <label>每曲开销 <input id="setOverhead" type="number" min="0" max="30" step="0.5"> 秒</label>
+          <label><span data-i18n="cap.margin">安全余量</span> <input id="setMargin" type="number" min="0" max="600" step="5"> <span data-i18n="cap.unit">秒</span></label>
+          <label><span data-i18n="cap.overhead">每曲开销</span> <input id="setOverhead" type="number" min="0" max="30" step="0.5"> <span data-i18n="cap.unit">秒</span></label>
         </div>
         <div class="cap-note" id="capNote"></div>
       </div>
 
       <div class="alb-acts">
-        <button class="btn" id="btnFillIn">智能补满</button>
-        <button class="btn" id="btnExportTxt">导出清单</button>
-        <button class="btn" id="btnExportCsv">导出 CSV</button>
-        <button class="btn ghost danger" id="btnClearAlbum">清空</button>
+        <button class="btn" id="btnFillIn" data-i18n="alb.fill">智能补满</button>
+        <button class="btn" id="btnExportTxt" data-i18n="alb.exportTxt">导出清单</button>
+        <button class="btn" id="btnExportCsv" data-i18n="alb.exportCsv">导出 CSV</button>
+        <button class="btn ghost danger" id="btnClearAlbum" data-i18n="alb.clear">清空</button>
       </div>
 
       <div class="list alb-drop" id="albList"></div>
 
       <div class="alb-foot">
-        <span style="font-size:11px;color:var(--txt-3);line-height:1.7">
-          从曲库拖曲目进来，或点行尾 <b style="color:var(--txt-2)">＋</b>；拖拽行可以调顺序。
-        </span>
+        <span style="font-size:11px;color:var(--txt-3);line-height:1.7" data-i18n="alb.hint">从曲库拖曲目进来，或点行尾 <b style="color:var(--txt-2)">＋</b>；拖拽行可以调顺序。</span>
       </div>
     </section>
   </main>
@@ -688,13 +700,13 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
     </div>
     <div class="ctr">
       <div class="ctr-btns">
-        <button class="tbtn" id="btnPrev" title="上一首">
+        <button class="tbtn" id="btnPrev" title="上一首" data-i18n-title="pl.prev">
           <svg class="ic" viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14l-11-7z"/></svg>
         </button>
-        <button class="tbtn play" id="btnPlay" title="播放 / 暂停（空格）">
+        <button class="tbtn play" id="btnPlay" title="播放 / 暂停（空格）" data-i18n-title="pl.play">
           <svg class="ic" id="playIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         </button>
-        <button class="tbtn" id="btnNext" title="下一首">
+        <button class="tbtn" id="btnNext" title="下一首" data-i18n-title="pl.next">
           <svg class="ic" viewBox="0 0 24 24"><path d="M18 5h-2v14h2zM4 5v14l11-7z"/></svg>
         </button>
       </div>
@@ -705,7 +717,7 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
       </div>
     </div>
     <div class="right-ctr">
-      <button class="mode-btn" id="btnMode" title="播放模式">顺序播放</button>
+      <button class="mode-btn" id="btnMode" title="播放模式" data-i18n-title="pl.mode">顺序播放</button>
       <div class="vol">
         <svg class="ic" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>
         <input class="vr" id="vol" type="range" min="0" max="1" step="0.05" value="0.8">
@@ -727,8 +739,8 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
     <p id="dlgMsg"></p>
     <div id="dlgFields"></div>
     <div class="dlg-ops">
-      <button class="btn ghost" id="dlgCancel">取消</button>
-      <button class="btn primary" id="dlgOk">确定</button>
+      <button class="btn ghost" id="dlgCancel" data-i18n="dlg.cancel">取消</button>
+      <button class="btn primary" id="dlgOk" data-i18n="dlg.ok">确定</button>
     </div>
   </div>
 </div>
@@ -747,6 +759,102 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
 const $  = s => document.querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+/* ---------------- 多语言 ---------------- */
+let LANG = 'zh';
+const isEN = () => LANG === 'en';
+/** 按当前语言二选一 */
+function pick(zh, en) { return LANG === 'en' ? en : zh; }
+/** 曲目数量：3 首 / 3 tracks */
+function trackCount(n) { return isEN() ? n + (n === 1 ? ' track' : ' tracks') : n + ' 首'; }
+/** 某首曲子的艺术家名 */
+function artistOf(t) { return t.artist || pick('未知艺术家', 'Unknown artist'); }
+
+/** 静态界面文案（对应 HTML 里的 data-i18n / -title / -ph） */
+const UI_EN = {
+  'brand.name': 'MD Tracklist Studio',
+  'lang.switch': 'Switch language',
+  'theme.switch': 'Switch theme',
+  'theme.dark': 'Dark · Desk',
+  'theme.grey': 'Grey',
+  'theme.light': 'Light',
+  'theme.eye': 'Sepia · Eye care',
+  'btn.remount': 'Remount',
+  'btn.remount.title': "Re-select the audio files to restore playback (duration data doesn't need them)",
+  'btn.backup': 'Backup',
+  'btn.backup.title': 'Export JSON backup',
+  'btn.restore': 'Restore',
+  'btn.restore.title': 'Restore from JSON backup',
+  'lib.title': 'Library',
+  'lib.importFile': 'Import files',
+  'lib.importDir': 'Import folder',
+  'lib.search': 'Search title or artist…',
+  'sort.field': 'Sort field',
+  'sort.added': 'Import order',
+  'sort.title': 'Title',
+  'sort.artist': 'Artist',
+  'sort.album': 'Album',
+  'sort.duration': 'Duration',
+  'sort.dir': 'Ascending / descending',
+  'alb.title': 'Albums',
+  'alb.new': 'New',
+  'alb.rename': 'Rename',
+  'alb.rename.title': 'Rename album',
+  'alb.copy': 'Copy',
+  'alb.copy.title': 'Duplicate album',
+  'alb.del': 'Delete',
+  'alb.del.title': 'Delete album',
+  'cap.remain': 'Left',
+  'cap.audio': 'Audio',
+  'cap.reserve': 'Reserved',
+  'cap.pct': 'Used',
+  'cap.margin': 'Safety margin',
+  'cap.overhead': 'Per-track overhead',
+  'cap.unit': 'sec',
+  'alb.fill': 'Auto-fill',
+  'alb.exportTxt': 'Export list',
+  'alb.exportCsv': 'Export CSV',
+  'alb.clear': 'Clear',
+  'alb.hint': 'Drag tracks in from the library, or click <b style="color:var(--txt-2)">＋</b> at the end of a row. Drag rows to reorder.',
+  'pl.prev': 'Previous',
+  'pl.play': 'Play / pause (Space)',
+  'pl.next': 'Next',
+  'pl.mode': 'Playback mode',
+  'dlg.cancel': 'Cancel',
+  'dlg.ok': 'OK'
+};
+
+/** 把静态标记里的文案刷成当前语言（原始中文存在 dataset 里，可无损切回） */
+function applyLangDom(root) {
+  const box = root || document;
+  box.querySelectorAll('[data-i18n]').forEach(el => {
+    if (el.dataset.src == null) el.dataset.src = el.innerHTML;
+    const k = el.dataset.i18n;
+    el.innerHTML = isEN() && UI_EN[k] ? UI_EN[k] : el.dataset.src;
+  });
+  box.querySelectorAll('[data-i18n-title]').forEach(el => {
+    if (el.dataset.srcTitle == null) el.dataset.srcTitle = el.getAttribute('title') || '';
+    const k = el.dataset.i18nTitle;
+    el.setAttribute('title', isEN() && UI_EN[k] ? UI_EN[k] : el.dataset.srcTitle);
+  });
+  box.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    if (el.dataset.srcPh == null) el.dataset.srcPh = el.getAttribute('placeholder') || '';
+    const k = el.dataset.i18nPh;
+    el.setAttribute('placeholder', isEN() && UI_EN[k] ? UI_EN[k] : el.dataset.srcPh);
+  });
+}
+
+function applyLang() {
+  document.documentElement.lang = isEN() ? 'en' : 'zh-CN';
+  document.title = pick('MD 刻录排曲', 'MD Tracklist Studio');
+  applyLangDom();
+  const seg = $('#langSeg');
+  if (seg) [...seg.children].forEach(b => b.classList.toggle('on', b.dataset.lang === LANG));
+  renderNow();
+  renderAll();
+  syncSortUI();
+  syncPlayIcon();
+}
 
 /** 秒 → m:ss / h:mm:ss */
 function fmt(sec) {
@@ -788,7 +896,7 @@ function toast(msg) {
 let dlgResolve = null;
 let dlgCollect = null;
 function askDialog({ title, msg = '', input = null, fields = null, html = null,
-                     okText = '确定', danger = false, collect = null, after = null }) {
+                     okText = null, danger = false, collect = null, after = null }) {
   $('#dlgTitle').textContent = title;
   $('#dlgMsg').textContent = msg || '';
   $('#dlgMsg').hidden = !msg;
@@ -803,7 +911,7 @@ function askDialog({ title, msg = '', input = null, fields = null, html = null,
       </label>`).join('');
   }
   dlgCollect = collect;
-  $('#dlgOk').textContent = okText;
+  $('#dlgOk').textContent = okText || pick('确定', 'OK');
   $('#dlgOk').classList.toggle('danger', danger);
   $('#mask').hidden = false;
   if (after) after();
@@ -850,6 +958,7 @@ function defaultState() {
       sort: 'added',
       sortDir: 'asc',
       theme: 'dark',
+      lang: 'zh',
       tagFilter: []
     }
   };
@@ -876,13 +985,13 @@ function saveState() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try { localStorage.setItem(LS_KEY, JSON.stringify(state)); }
-    catch (err) { storageOK = false; toast('本地存储不可用，本页数据不会自动保存'); }
+    catch (err) { storageOK = false; toast(pick('本地存储不可用，本页数据不会自动保存', 'Local storage unavailable — this page will not save your data')); }
   }, 250);
 }
 
 let state = loadState() || defaultState();
 if (!state.albums.length) {
-  const a = { id: uid(), name: '我的第一张碟', note: '', trackIds: [], createdAt: Date.now() };
+  const a = { id: uid(), name: pick('我的第一张碟', 'My first disc'), note: '', trackIds: [], createdAt: Date.now() };
   state.albums.push(a);
   state.currentAlbumId = a.id;
 }
@@ -1115,14 +1224,15 @@ async function importFiles(fileList) {
   const all = [...fileList];
   if (!all.length) return;
   const files = all.filter(f => AUDIO_RE.test(f.name));
-  if (!files.length) { toast('没有找到 mp3 / flac / wav 文件（ape、wma、dsf 暂不支持）'); return; }
+  if (!files.length) { toast(pick('没有找到 mp3 / flac / wav 文件（ape、wma、dsf 暂不支持）',
+      'No mp3 / flac / wav files found (ape, wma and dsf are not supported)')); return; }
 
   const statusEl = $('#impStatus');
   let added = 0, remounted = 0, emptyDur = 0;
 
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
-    statusEl.textContent = `读取 ${i + 1}/${files.length}…`;
+    statusEl.textContent = pick(`读取 ${i + 1}/${files.length}…`, `Reading ${i + 1}/${files.length}…`);
 
     const nameKey = f.name + '|' + f.size;
     const fullKey = nameKey + '|' + (f.lastModified || 0);
@@ -1167,10 +1277,11 @@ async function importFiles(fileList) {
   renderAll();
 
   let msg = [];
-  if (added) msg.push(`新增 ${added} 首`);
-  if (remounted) msg.push(`挂载 ${remounted} 首`);
-  if (emptyDur) msg.push(`${emptyDur} 首时长读取失败（可手动补录）`);
-  toast(msg.join('，') || '无变化');
+  if (added) msg.push(pick(`新增 ${added} 首`, `${added} added`));
+  if (remounted) msg.push(pick(`挂载 ${remounted} 首`, `${remounted} remounted`));
+  if (emptyDur) msg.push(pick(`${emptyDur} 首时长读取失败（可手动补录）`,
+    `${emptyDur} with unknown duration (enter it by hand later)`));
+  toast(msg.join(pick('，', ', ')) || pick('无变化', 'Nothing changed'));
 }
 
 /** 遍历拖入的目录 */
@@ -1199,14 +1310,26 @@ let qIndex = -1;
 let nowId = null;
 let isPlaying = false;
 
-const LOOP_LABEL = { order: '顺序播放', all: '列表循环', one: '单曲循环', shuffle: '随机播放' };
+const loopLabels = () => ({
+  order: pick('顺序播放', 'Play in order'),
+  all: pick('列表循环', 'Repeat all'),
+  one: pick('单曲循环', 'Repeat one'),
+  shuffle: pick('随机播放', 'Shuffle')
+});
 const LOOP_ORDER = ['order', 'all', 'one', 'shuffle'];
+
+/** 底部「正在播放」两条文案，语言切换时也要重刷 */
+function renderNow() {
+  const cur = trackById(nowId);
+  $('#npTitle').textContent = cur ? cur.title : pick('未播放', 'Nothing playing');
+  $('#npSub').textContent = cur
+    ? artistOf(cur) + (fileMap.has(cur.id) ? '' : pick(' · 文件未挂载', ' · file not mounted'))
+    : pick('导入音频后开始', 'Import some audio to begin');
+}
 
 function setNow(id) {
   nowId = id;
-  const t = trackById(id);
-  $('#npTitle').textContent = t ? t.title : '未播放';
-  $('#npSub').textContent = t ? (t.artist || '未知艺术家') + (fileMap.has(t.id) ? '' : ' · 文件未挂载') : '导入音频后开始';
+  renderNow();
   renderLibrary();
   renderAlbumTracks();
 }
@@ -1215,7 +1338,7 @@ function playById(id, ids) {
   const t = trackById(id);
   if (!t) return;
   const f = fileMap.get(id);
-  if (!f) { toast('这首还没挂载文件，点右上角「重新挂载」选择原文件'); return; }
+  if (!f) { toast(pick('这首还没挂载文件，点右上角「重新挂载」选择原文件', 'No file mounted for this track — click Remount at the top right')); return; }
   queue = (ids && ids.length) ? ids.slice() : [id];
   qIndex = queue.indexOf(id);
   if (qIndex < 0) qIndex = 0;
@@ -1225,7 +1348,7 @@ function playById(id, ids) {
   audio.src = curUrl;
   audio.volume = state.settings.volume;
   audio.play().then(() => { isPlaying = true; syncPlayIcon(); })
-    .catch(() => { toast('播放失败：浏览器可能不支持该格式'); isPlaying = false; syncPlayIcon(); });
+    .catch(() => { toast(pick('播放失败：浏览器可能不支持该格式', 'Playback failed — the browser may not support this format')); isPlaying = false; syncPlayIcon(); });
   setNow(id);
 }
 
@@ -1234,17 +1357,17 @@ function togglePlay() {
     const a = curAlbum();
     if (a && a.trackIds.length) playById(a.trackIds[0], a.trackIds);
     else if (state.tracks.length) playById(libView()[0]?.id || state.tracks[0].id, libView().map(t => t.id));
-    else toast('曲库还是空的，先导入音频');
+    else toast(pick('曲库还是空的，先导入音频', 'Your library is empty — import some audio first'));
     return;
   }
   if (audio.paused) {
     if (!audio.src) { playById(nowId, queue.length ? queue : [nowId]); return; }
-    audio.play().catch(() => toast('播放失败'));
+    audio.play().catch(() => toast(pick('播放失败', 'Playback failed')));
   } else audio.pause();
 }
 
 function step(delta) {
-  if (!queue.length) { toast('当前没有播放列表'); return; }
+  if (!queue.length) { toast(pick('当前没有播放列表', 'Nothing in the queue')); return; }
   let i = qIndex + delta;
   if (state.settings.loop === 'shuffle' && delta > 0) {
     i = Math.floor(Math.random() * queue.length);
@@ -1279,7 +1402,7 @@ audio.addEventListener('ended', () => {
   else { isPlaying = false; syncPlayIcon(); }
 });
 audio.addEventListener('error', () => {
-  toast('无法播放：文件格式不受支持或已移动');
+  toast(pick('无法播放：文件格式不受支持或已移动', 'Cannot play — unsupported format or the file has moved'));
 });
 
 /* 进度条拖动 */
@@ -1320,13 +1443,13 @@ const hasTag = (t, name) => (t.tags || []).includes(name);
 function tagPickerHTML(selected) {
   const names = [...new Set([...allTags().map(x => x.name), ...selected])];
   return `<div class="tp">
-    <div class="tp-label">标签</div>
+    <div class="tp-label">${pick('标签', 'Tags')}</div>
     <div class="tp-list" id="tpList">${
       names.length
         ? names.map(n => `<button type="button" class="chip${selected.includes(n) ? ' on' : ''}" data-tag="${esc(n)}">${esc(n)}</button>`).join('')
-        : '<span class="tp-empty">还没有标签，在下面输入新建</span>'
+        : `<span class="tp-empty">${pick('还没有标签，在下面输入新建', 'No tags yet — type one below to create it')}</span>`
     }</div>
-    <input id="tpNew" type="text" placeholder="输入新标签后回车，例如：citypop" autocomplete="off">
+    <input id="tpNew" type="text" placeholder="${pick('输入新标签后回车，例如：citypop', 'Type a new tag and press Enter, e.g. citypop')}" autocomplete="off">
   </div>`;
 }
 
@@ -1369,10 +1492,11 @@ function openTagDialog(ids) {
   if (!list.length) return;
   const common = (list[0].tags || []).filter(x => list.every(t => (t.tags || []).includes(x)));
   askDialog({
-    title: list.length === 1 ? '编辑标签' : `为 ${list.length} 首打标签`,
-    msg: list.length === 1 ? '' : '勾选会加到所选每一首上，取消勾选共同标签则从每首移除。',
+    title: list.length === 1 ? pick('编辑标签', 'Edit tags') : pick(`为 ${list.length} 首打标签`, `Tag ${list.length} tracks`),
+    msg: list.length === 1 ? '' : pick('勾选会加到所选每一首上，取消勾选共同标签则从每首移除。',
+      'Checked tags are added to every selected track; unchecking a shared tag removes it from all of them.'),
     html: tagPickerHTML(common),
-    okText: '保存',
+    okText: pick('保存', 'Save'),
     after: bindTagPicker,
     collect: pickedTags
   }).then(r => {
@@ -1387,7 +1511,7 @@ function openTagDialog(ids) {
     const alive = new Set(allTags().map(x => x.name));
     state.settings.tagFilter = (state.settings.tagFilter || []).filter(x => alive.has(x));
     saveState(); renderAll();
-    toast('标签已更新');
+    toast(pick('标签已更新', 'Tags updated'));
   });
 }
 
@@ -1414,11 +1538,12 @@ function renderSelectionBar() {
   const bar = $('#selBar');
   if (!picked.size) { bar.hidden = true; bar.innerHTML = ''; return; }
   bar.hidden = false;
-  bar.innerHTML = `<span class="n">已选 ${picked.size} 首</span>
-    <button class="btn" data-sel="tag">打标签</button>
-    <button class="btn" data-sel="album">加入专辑</button>
-    <button class="btn ghost danger" data-sel="del">移除</button>
-    <button class="btn ghost" data-sel="none" style="margin-left:auto">取消选择</button>`;
+  const nSel = picked.size;
+  bar.innerHTML = `<span class="n">${pick(`已选 ${nSel} 首`, `Selected ${nSel} track${nSel === 1 ? '' : 's'}`)}</span>
+    <button class="btn" data-sel="tag">${pick('打标签', 'Tag')}</button>
+    <button class="btn" data-sel="album">${pick('加入专辑', 'Add to album')}</button>
+    <button class="btn ghost danger" data-sel="del">${pick('移除', 'Remove')}</button>
+    <button class="btn ghost" data-sel="none" style="margin-left:auto">${pick('取消选择', 'Clear selection')}</button>`;
 }
 
 function renderTagBar() {
@@ -1427,8 +1552,8 @@ function renderTagBar() {
   const active = state.settings.tagFilter || [];
   if (!tags.length) { bar.hidden = true; bar.innerHTML = ''; return; }
   bar.hidden = false;
-  bar.innerHTML = `<span class="tag-lbl">标签</span>`
-    + (active.length ? `<button class="chip" data-tag="">全部</button>` : '')
+  bar.innerHTML = `<span class="tag-lbl">${pick('标签', 'Tags')}</span>`
+    + (active.length ? `<button class="chip" data-tag="">${pick('全部', 'All')}</button>` : '')
     + tags.map(t => `<button class="chip${active.includes(t.name) ? ' on' : ''}" data-tag="${esc(t.name)}">${esc(t.name)}<span class="cnt">${t.count}</span></button>`).join('');
 }
 
@@ -1460,18 +1585,19 @@ function libView() {
 function renderLibrary() {
   const box = $('#libList');
   const arr = libView();
-  $('#libCount').textContent = state.tracks.length + ' 首';
+  $('#libCount').textContent = trackCount(state.tracks.length);
 
   if (!state.tracks.length) {
-    box.innerHTML = `<div class="empty"><b>曲库是空的</b>
-      点「导入文件」或「导入文件夹」，<br>也可以把音频文件 / 整个目录直接拖进来。</div>`;
+    box.innerHTML = `<div class="empty"><b>${pick('曲库是空的', 'Your library is empty')}</b>
+      ${pick('点「导入文件」或「导入文件夹」，<br>也可以把音频文件 / 整个目录直接拖进来。',
+    'Use Import files or Import folder,<br>or just drag audio files / whole folders in.')}</div>`;
     return;
   }
   if (!arr.length) {
     const tf = state.settings.tagFilter || [];
     box.innerHTML = `<div class="empty">${tf.length
-      ? '当前标签下没有曲目'
-      : `没有匹配「${esc($('#search').value)}」的曲目`}</div>`;
+      ? pick('当前标签下没有曲目', 'No tracks under this tag')
+      : pick(`没有匹配「${esc($('#search').value)}」的曲目`, `No tracks match “${esc($('#search').value)}”`)}</div>`;
     return;
   }
 
@@ -1479,8 +1605,8 @@ function renderLibrary() {
   const hdr = `<div class="list-hdr">
       <span style="width:5px;flex:none"></span>
       <span class="hnum">#</span>
-      <span class="hmeta">曲目 / 艺术家 / 标签</span>
-      <span class="hdur">时长</span>
+      <span class="hmeta">${pick('曲目 / 艺术家 / 标签', 'TRACK / ARTIST')}</span>
+      <span class="hdur">${pick('时长', 'TIME')}</span>
       <span style="width:90px;flex:none"></span>
     </div>`;
 
@@ -1489,18 +1615,18 @@ function renderLibrary() {
     return `
     <div class="row ${t.id === nowId ? 'playing' : ''}${picked.has(t.id) ? ' picked' : ''}"
          data-id="${t.id}" data-i="${i}" draggable="true">
-      <div class="dot ${fileMap.has(t.id) ? 'on' : ''}" title="${fileMap.has(t.id) ? '已挂载' : '未挂载（不影响时长统计）'}"></div>
+      <div class="dot ${fileMap.has(t.id) ? 'on' : ''}" title="${fileMap.has(t.id) ? pick('已挂载', 'Mounted') : pick('未挂载（不影响时长统计）', 'Not mounted (duration stats still work)')}"></div>
       <div class="num">${i + 1}</div>
       <div class="meta">
         <div class="t">${esc(t.title)}</div>
-        <div class="s">${esc(t.artist || '未知艺术家')}${t.duration ? '' : ' · <span style="color:var(--bad)">时长未知</span>'}${tags}</div>
+        <div class="s">${esc(artistOf(t))}${t.duration ? '' : ' · <span style="color:var(--bad)">' + pick('时长未知', 'duration unknown') + '</span>'}${tags}</div>
       </div>
       <div class="dur">${t.duration ? fmt(t.duration) : '--:--'}</div>
       <div class="ops">
-        <button class="icon-btn" data-act="add" title="加入当前专辑">＋</button>
-        <button class="icon-btn" data-act="tag" title="打标签">#</button>
-        <button class="icon-btn" data-act="edit" title="编辑标题 / 艺术家 / 时长">✎</button>
-        <button class="icon-btn del" data-act="del" title="从曲库移除">×</button>
+        <button class="icon-btn" data-act="add" title="${pick('加入当前专辑', 'Add to current album')}">＋</button>
+        <button class="icon-btn" data-act="tag" title="${pick('打标签', 'Tag')}">#</button>
+        <button class="icon-btn" data-act="edit" title="${pick('编辑标题 / 艺术家 / 时长', 'Edit title / artist / duration')}">✎</button>
+        <button class="icon-btn del" data-act="del" title="${pick('从曲库移除', 'Remove from library')}">×</button>
       </div>
     </div>`; }).join('');
   box.dataset.ids = JSON.stringify(ids);
@@ -1510,19 +1636,20 @@ function renderLibrary() {
 function renderAlbumSelect() {
   const sel = $('#albumSel');
   sel.innerHTML = state.albums.map(a =>
-    `<option value="${a.id}"${a.id === state.currentAlbumId ? ' selected' : ''}>${esc(a.name)} （${a.trackIds.length}）</option>`
+    `<option value="${a.id}"${a.id === state.currentAlbumId ? ' selected' : ''}>${esc(a.name)} ${pick(`（${a.trackIds.length}）`, `(${a.trackIds.length})`)}</option>`
   ).join('');
 }
 
 function renderAlbumTracks() {
   const box = $('#albList');
   const a = curAlbum();
-  if (!a) { box.innerHTML = '<div class="empty">还没有专辑</div>'; return; }
-  $('#albCount').textContent = a.trackIds.length + ' 首';
+  if (!a) { box.innerHTML = '<div class="empty">' + pick('还没有专辑', 'No albums yet') + '</div>'; return; }
+  $('#albCount').textContent = trackCount(a.trackIds.length);
 
   if (!a.trackIds.length) {
-    box.innerHTML = `<div class="empty"><b>这张专辑还是空的</b>
-      从左边曲库点行尾的「＋」加入，<br>或者直接把曲目拖到这块区域。</div>`;
+    box.innerHTML = `<div class="empty"><b>${pick('这张专辑还是空的', 'This album is empty')}</b>
+      ${pick('从左边曲库点行尾的「＋」加入，<br>或者直接把曲目拖到这块区域。',
+    'Click ＋ at the end of a row on the left,<br>or drag tracks straight into this area.')}</div>`;
     return;
   }
 
@@ -1545,22 +1672,22 @@ function renderAlbumTracks() {
       <div class="num">${String(i + 1).padStart(2, '0')}</div>
       <div class="meta">
         <div class="t">${esc(t.title)}</div>
-        <div class="s">${esc(t.artist || '未知艺术家')}</div>
+        <div class="s">${esc(artistOf(t))}</div>
       </div>
       <div class="dur">${t.duration ? fmt(t.duration) : '--:--'}</div>
-      <div class="cum" title="累计到本曲的总时长（含每曲开销）">${fmt(cum)}</div>
+      <div class="cum" title="${pick('累计到本曲的总时长（含每曲开销）', 'Running total up to this track (overhead included)')}">${fmt(cum)}</div>
       <div class="ops">
-        <button class="icon-btn" data-act="up" title="上移">↑</button>
-        <button class="icon-btn" data-act="down" title="下移">↓</button>
-        <button class="icon-btn del" data-act="del" title="移除">×</button>
+        <button class="icon-btn" data-act="up" title="${pick('上移', 'Move up')}">↑</button>
+        <button class="icon-btn" data-act="down" title="${pick('下移', 'Move down')}">↓</button>
+        <button class="icon-btn del" data-act="del" title="${pick('移除', 'Remove')}">×</button>
       </div>
     </div>`;
   }).join('');
   const hdr = `<div class="list-hdr">
       <span class="hnum">#</span>
-      <span class="hmeta">曲目 / 艺术家</span>
-      <span class="hdur">时长</span>
-      <span class="hcum" title="累计到本曲的时长（含每曲开销）">累计</span>
+      <span class="hmeta">${pick('曲目 / 艺术家', 'TRACK / ARTIST')}</span>
+      <span class="hdur">${pick('时长', 'TIME')}</span>
+      <span class="hcum" title="${pick('累计到本曲的时长（含每曲开销）', 'Running total up to this track (overhead included)')}">${pick('累计', 'CUM')}</span>
       <span style="width:67px;flex:none"></span>
     </div>`;
   box.innerHTML = hdr + rows;
@@ -1606,29 +1733,37 @@ function renderCapacity() {
   const note = $('#capNote');
   if (!count) {
     note.className = 'cap-note';
-    note.innerHTML = '<span class="k">·</span><span>加入曲目后这里会显示还能放多久。默认留 30 秒余量，避免刻到碟尾出问题。</span>';
+    note.innerHTML = '<span class="k">·</span><span>' + pick('加入曲目后这里会显示还能放多久。默认留 30 秒余量，避免刻到碟尾出问题。',
+    'Add tracks and this shows how much room is left. A 30-second margin is reserved by default so you do not burn right to the rim.') + '</span>';
   } else if (remain < 0) {
-    let html = `<span class="k">!</span><span>超出 ${fmt(Math.abs(remain))}。需要删掉约 ${fmt(Math.abs(remain))} 的内容`;
+    const over = fmt(Math.abs(remain));
+    let html = `<span class="k">!</span><span>` + pick(
+      `超出 ${over}。需要删掉约 ${over} 的内容`,
+      `Over by ${over}. Remove about ${over}`);
     const cap80 = 80 * 60;
     if (state.settings.disc < 80 && used <= cap80) {
-      html += `，<b style="color:var(--amber)">或者换成 80 分钟碟</b>`;
+      html += pick(`，<b style="color:var(--amber)">或者换成 80 分钟碟</b>`,
+        ` — <b style="color:var(--amber)">or switch to an 80-minute disc</b>`);
     } else {
-      html += `，或拆成两张碟`;
+      html += pick('，或拆成两张碟', ' — or split it across two discs');
     }
-    html += '。</span>';
+    html += pick('。</span>', '.</span>');
     note.className = 'cap-note alert';
     note.innerHTML = html;
   } else if (remain < 60) {
     note.className = 'cap-note tip';
-    note.innerHTML = `<span class="k">·</span><span>剩余不到 1 分钟，已经贴着极限了，刻录时可能失败。建议再空出 30 秒以上。</span>`;
+    note.innerHTML = '<span class="k">·</span><span>' + pick('剩余不到 1 分钟，已经贴着极限了，刻录时可能失败。建议再空出 30 秒以上。',
+      'Under a minute left — right at the edge, and the burn may fail. Free up 30 seconds or more.') + '</span>';
   } else {
     note.className = 'cap-note';
-    note.innerHTML = `<span class="k">·</span><span>还能放 ${fmt(remain)}。这个余量已经扣掉安全余量和每曲开销，可以直接刻。</span>`;
+    note.innerHTML = '<span class="k">·</span><span>' + pick(`还能放 ${fmt(remain)}。这个余量已经扣掉安全余量和每曲开销，可以直接刻。`,
+      `${fmt(remain)} left. Safety margin and per-track overhead are already deducted — this one is ready to burn.`) + '</span>';
   }
 }
 
 function renderPlayer() {
-  $('#btnMode').textContent = LOOP_LABEL[state.settings.loop] || '列表循环';
+  const lb = loopLabels();
+  $('#btnMode').textContent = lb[state.settings.loop] || lb.all;
   $('#vol').value = state.settings.volume;
   audio.volume = state.settings.volume;
 }
@@ -1697,20 +1832,20 @@ $('#libList').addEventListener('click', e => {
 
   if (act) {
     const a = act.dataset.act;
-    if (a === 'add') { addToAlbum(id); toast('已加入专辑'); }
+    if (a === 'add') { addToAlbum(id); toast(pick('已加入专辑', 'Added to album')); }
     else if (a === 'tag') openTagDialog([id]);
     else if (a === 'edit') {
       const t = trackById(id);
       if (!t) return;
       askDialog({
-        title: '编辑曲目信息',
-        msg: '时长可写成 4:02 或 1:04:02；留空表示未知。',
+      title: pick('编辑曲目信息', 'Edit track info'),
+      msg: pick('时长可写成 4:02 或 1:04:02；留空表示未知。', 'Duration can be 4:02 or 1:04:02; leave it blank if unknown.'),
         html: `
-          <label class="fld"><span>标题</span><input id="edTitle" type="text" value="${esc(t.title)}"></label>
-          <label class="fld"><span>艺术家</span><input id="edArtist" type="text" value="${esc(t.artist || '')}"></label>
-          <label class="fld"><span>时长</span><input id="edDur" type="text" placeholder="4:02" value="${t.duration ? fmt(t.duration) : ''}"></label>
+          <label class="fld"><span>${pick('标题', 'Title')}</span><input id="edTitle" type="text" value="${esc(t.title)}"></label>
+          <label class="fld"><span>${pick('艺术家', 'Artist')}</span><input id="edArtist" type="text" value="${esc(t.artist || '')}"></label>
+          <label class="fld"><span>${pick('时长', 'Duration')}</span><input id="edDur" type="text" placeholder="4:02" value="${t.duration ? fmt(t.duration) : ''}"></label>
           ${tagPickerHTML(t.tags || [])}`,
-        okText: '保存',
+        okText: pick('保存', 'Save'),
         after: bindTagPicker,
         collect: () => ({
           title: $('#edTitle').value,
@@ -1726,14 +1861,14 @@ $('#libList').addEventListener('click', e => {
         if (d !== null && d > 0) t.duration = d;
         t.tags = r.data.tags;
         saveState(); renderAll();
-        toast('已保存');
+        toast(pick('已保存', 'Saved'));
       });
     }
     else if (a === 'del') {
       askDialog({
-        title: '从曲库移除？',
-        msg: trackById(id)?.title + '\n只从列表移除，不会删除硬盘上的文件。',
-        okText: '移除', danger: true
+      title: pick('从曲库移除？', 'Remove from library?'),
+      msg: trackById(id)?.title + pick('\n只从列表移除，不会删除硬盘上的文件。', '\nRemoves it from this list only — the file on disk is untouched.'),
+      okText: pick('移除', 'Remove'), danger: true
       }).then(r => {
         if (!r.ok) return;
         state.tracks = state.tracks.filter(t => t.id !== id);
@@ -1773,15 +1908,16 @@ $('#selBar').addEventListener('click', e => {
     let n = 0;
     ids.forEach(id => { if (!a.trackIds.includes(id)) { a.trackIds.push(id); n++; } });
     saveState(); renderAll();
-    toast(n ? `已加入 ${n} 首` : '这些曲目都已在专辑里');
+    toast(n ? pick(`已加入 ${n} 首`, `${n} added`) : pick('这些曲目都已在专辑里', 'All of these are already in the album'));
     return;
   }
 
   if (act === 'del') {
     askDialog({
-      title: '从曲库移除？',
-      msg: `将移除选中的 ${ids.length} 首，只从列表去掉，不删硬盘文件。`,
-      okText: '移除', danger: true
+      title: pick('从曲库移除？', 'Remove from library?'),
+      msg: pick(`将移除选中的 ${ids.length} 首，只从列表去掉，不删硬盘文件。`,
+        `Removes the ${ids.length} selected tracks from this list only — files on disk stay put.`),
+      okText: pick('移除', 'Remove'), danger: true
     }).then(r => {
       if (!r.ok) return;
       const drop = new Set(ids);
@@ -1908,7 +2044,9 @@ $('#dirInput').onchange = e => { importFiles(e.target.files); e.target.value = '
 
 $('#btnRemount').onclick = () => {
   const missing = state.tracks.filter(t => !fileMap.has(t.id)).length;
-  toast(missing ? `选择原文件或整个文件夹（${missing} 首待挂载）` : '选择文件可以覆盖已挂载的音频');
+  toast(missing
+    ? pick(`选择原文件或整个文件夹（${missing} 首待挂载）`, `Pick the original files or a folder (${missing} still unmounted)`)
+    : pick('选择文件可以覆盖已挂载的音频', 'Choosing files will replace the audio already mounted'));
   $('#remountInput').click();
 };
 $('#remountInput').onchange = e => { importFiles(e.target.files); e.target.value = ''; };
@@ -1923,7 +2061,7 @@ $('#btnBackup').onclick = () => {
   a.href = url; a.download = `md-deck-backup-${stamp}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast('已导出备份 JSON');
+  toast(pick('已导出备份 JSON', 'Backup JSON exported'));
 };
 
 $('#btnRestore').onclick = () => $('#jsonInput').click();
@@ -1937,24 +2075,25 @@ $('#jsonInput').onchange = e => {
       const s = JSON.parse(rd.result);
       if (!s || !Array.isArray(s.tracks) || !Array.isArray(s.albums)) throw new Error('结构不对');
       askDialog({
-        title: '覆盖当前数据？',
-        msg: `备份里有 ${s.tracks.length} 首曲目、${s.albums.length} 张专辑，将替换现有内容。`,
-        okText: '恢复', danger: true
+      title: pick('覆盖当前数据？', 'Overwrite current data?'),
+      msg: pick(`备份里有 ${s.tracks.length} 首曲目、${s.albums.length} 张专辑，将替换现有内容。`,
+        `The backup holds ${s.tracks.length} tracks and ${s.albums.length} albums — it will replace everything here.`),
+      okText: pick('恢复', 'Restore'), danger: true
       }).then(r => {
         if (!r.ok) return;
         state = s;
         state.settings = Object.assign(defaultState().settings, s.settings || {});
         state.tracks.forEach(t => { if (!Array.isArray(t.tags)) t.tags = []; });
         if (!state.albums.length) {
-          const a = { id: uid(), name: '我的第一张碟', note: '', trackIds: [], createdAt: Date.now() };
+          const a = { id: uid(), name: pick('我的第一张碟', 'My first disc'), note: '', trackIds: [], createdAt: Date.now() };
           state.albums.push(a);
         }
         if (!state.albums.some(a => a.id === state.currentAlbumId)) state.currentAlbumId = state.albums[0].id;
         fileMap.clear();
         saveState(); renderAll();
-        toast('已恢复，点「重新挂载」恢复播放');
+        toast(pick('已恢复，点「重新挂载」恢复播放', 'Restored — click Remount to restore playback'));
       });
-    } catch (err) { toast('备份文件解析失败'); }
+    } catch (err) { toast(pick('备份文件解析失败', 'Could not parse the backup file')); }
   };
   rd.readAsText(f);
 };
@@ -1966,9 +2105,13 @@ $('#albumSel').onchange = e => {
 };
 
 $('#btnNewAlbum').onclick = async () => {
-  const r = await askDialog({ title: '新建专辑', input: '新专辑 ' + (state.albums.length + 1), okText: '创建' });
+  const r = await askDialog({
+      title: pick('新建专辑', 'New album'),
+      input: pick('新专辑 ' + (state.albums.length + 1), 'Album ' + (state.albums.length + 1)),
+      okText: pick('创建', 'Create')
+    });
   if (!r.ok) return;
-  const name = (r.value || '').trim() || '未命名专辑';
+  const name = (r.value || '').trim() || pick('未命名专辑', 'Untitled album');
   const a = { id: uid(), name, note: '', trackIds: [], createdAt: Date.now() };
   state.albums.push(a);
   state.currentAlbumId = a.id;
@@ -1978,7 +2121,7 @@ $('#btnNewAlbum').onclick = async () => {
 $('#btnRenameAlbum').onclick = async () => {
   const a = curAlbum();
   if (!a) return;
-  const r = await askDialog({ title: '重命名专辑', input: a.name, okText: '保存' });
+  const r = await askDialog({ title: pick('重命名专辑', 'Rename album'), input: a.name, okText: pick('保存', 'Save') });
   if (!r.ok) return;
   a.name = (r.value || '').trim() || a.name;
   saveState(); renderAll();
@@ -1987,21 +2130,21 @@ $('#btnRenameAlbum').onclick = async () => {
 $('#btnCopyAlbum').onclick = () => {
   const a = curAlbum();
   if (!a) return;
-  const c = { id: uid(), name: a.name + ' 副本', note: a.note || '', trackIds: a.trackIds.slice(), createdAt: Date.now() };
+  const c = { id: uid(), name: a.name + pick(' 副本', ' copy'), note: a.note || '', trackIds: a.trackIds.slice(), createdAt: Date.now() };
   state.albums.push(c);
   state.currentAlbumId = c.id;
   saveState(); renderAll();
-  toast('已复制');
+  toast(pick('已复制', 'Duplicated'));
 };
 
 $('#btnDelAlbum').onclick = async () => {
   const a = curAlbum();
   if (!a) return;
-  if (state.albums.length <= 1) { toast('至少要保留一张专辑'); return; }
+  if (state.albums.length <= 1) { toast(pick('至少要保留一张专辑', 'Keep at least one album')); return; }
   const r = await askDialog({
-    title: '删除专辑？',
-    msg: `「${a.name}」会被删除，曲库里的歌不受影响。`,
-    okText: '删除', danger: true
+      title: pick('删除专辑？', 'Delete album?'),
+      msg: pick(`「${a.name}」会被删除，曲库里的歌不受影响。`, `“${a.name}” will be deleted. Tracks in your library are untouched.`),
+      okText: pick('删除', 'Delete'), danger: true
   });
   if (!r.ok) return;
   state.albums = state.albums.filter(x => x.id !== a.id);
@@ -2012,7 +2155,11 @@ $('#btnDelAlbum').onclick = async () => {
 $('#btnClearAlbum').onclick = async () => {
   const a = curAlbum();
   if (!a || !a.trackIds.length) return;
-  const r = await askDialog({ title: '清空专辑曲目？', msg: '只清空这张碟的曲目列表，曲库不受影响。', okText: '清空', danger: true });
+  const r = await askDialog({
+      title: pick('清空专辑曲目？', 'Clear this album?'),
+      msg: pick('只清空这张碟的曲目列表，曲库不受影响。', 'Only this disc’s tracklist is cleared. Your library is untouched.'),
+      okText: pick('清空', 'Clear'), danger: true
+    });
   if (!r.ok) return;
   a.trackIds = [];
   saveState(); renderAll();
@@ -2027,7 +2174,7 @@ $('#btnFillIn').onclick = () => {
   const oh = Math.max(0, Number(state.settings.trackOverheadSec) || 0);
   const usedNow = a.trackIds.reduce((s, id) => s + ((trackById(id)?.duration) || 0), 0);
   let free = cap - margin - usedNow - oh * a.trackIds.length;
-  if (free <= oh) { toast('已经没有剩余空间了'); return; }
+  if (free <= oh) { toast(pick('已经没有剩余空间了', 'No room left')); return; }
 
   const inAlbum = new Set(a.trackIds);
   const pool = state.tracks
@@ -2043,7 +2190,9 @@ $('#btnFillIn').onclick = () => {
     }
   }
   saveState(); renderAll();
-  toast(added ? `补了 ${added} 首，剩余 ${fmt(Math.max(0, free))}` : '没有能塞进去的曲目了');
+  toast(added
+    ? pick(`补了 ${added} 首，剩余 ${fmt(Math.max(0, free))}`, `Added ${added}, ${fmt(Math.max(0, free))} left`)
+    : pick('没有能塞进去的曲目了', 'Nothing else fits'));
 };
 
 /* ---------------- 事件：容量设置 ---------------- */
@@ -2082,8 +2231,10 @@ $('#btnExportTxt').onclick = () => {
 
   const lines = [];
   lines.push(a.name);
-  lines.push(`MD ${state.settings.disc} 分钟碟（SP 模式）  |  ${a.trackIds.length} 首  |  合计 ${fmt(total)} / ${fmt(cap)}`);
-  if (a.note) lines.push(`备注：${a.note}`);
+  lines.push(pick(
+    `MD ${state.settings.disc} 分钟碟（SP 模式）  |  ${a.trackIds.length} 首  |  合计 ${fmt(total)} / ${fmt(cap)}`,
+    `MD ${state.settings.disc} min disc (SP mode)  |  ${a.trackIds.length} tracks  |  total ${fmt(total)} / ${fmt(cap)}`));
+  if (a.note) lines.push(pick(`备注：${a.note}`, `Note: ${a.note}`));
   lines.push('----------------------------------------');
   let cum = 0;
   a.trackIds.forEach((id, i) => {
@@ -2093,21 +2244,25 @@ $('#btnExportTxt').onclick = () => {
       String(i + 1).padStart(2, '0') + '. ' +
       t.title + (t.artist ? ' — ' + t.artist : '') +
       ((t.tags && t.tags.length) ? '  #' + t.tags.join(' #') : '') +
-      '  [' + fmt(t.duration) + ']  累计 ' + fmt(cum)
+      '  [' + fmt(t.duration) + ']' + pick('  累计 ', '  cum ') + fmt(cum)
     );
   });
   lines.push('----------------------------------------');
-  lines.push(`纯音频 ${fmt(audioTotal)}  +  预留 ${fmt(margin + oh * a.trackIds.length)}  =  ${fmt(total)}`);
+  lines.push(pick(
+    `纯音频 ${fmt(audioTotal)}  +  预留 ${fmt(margin + oh * a.trackIds.length)}  =  ${fmt(total)}`,
+    `audio ${fmt(audioTotal)}  +  reserved ${fmt(margin + oh * a.trackIds.length)}  =  ${fmt(total)}`));
 
   const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/plain;charset=utf-8' });
-  download(blob, exportBaseName() + '-曲目清单.txt');
+  download(blob, exportBaseName() + pick('-曲目清单.txt', '-tracklist.txt'));
 };
 
 $('#btnExportCsv').onclick = () => {
   const a = curAlbum();
   if (!a) return;
   const oh = Math.max(0, Number(state.settings.trackOverheadSec) || 0);
-  const rows = [['序号', '标题', '艺术家', '标签', '时长(秒)', '时长', '累计(含每曲开销)']];
+  const rows = [isEN()
+    ? ['#', 'Title', 'Artist', 'Tags', 'Duration (s)', 'Duration', 'Cumulative (incl. overhead)']
+    : ['序号', '标题', '艺术家', '标签', '时长(秒)', '时长', '累计(含每曲开销)']];
   let cum = 0;
   a.trackIds.forEach((id, i) => {
     const t = trackById(id); if (!t) return;
@@ -2128,7 +2283,7 @@ function download(blob, filename) {
   a.href = url; a.download = filename;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  toast('已导出 ' + filename);
+  toast(pick('已导出 ', 'Exported ') + filename);
 }
 
 /* ---------------- 事件：播放器 ---------------- */
@@ -2190,23 +2345,34 @@ function applyTheme(name) {
   if (seg) [...seg.children].forEach(b => b.classList.toggle('on', b.dataset.theme === name));
 }
 
+$('#langSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-lang]');
+  if (!b) return;
+  LANG = b.dataset.lang === 'en' ? 'en' : 'zh';
+  state.settings.lang = LANG;
+  saveState();
+  applyLang();
+});
+
 function syncSortUI() {
   $('#sortSel').value = state.settings.sort;
   const desc = state.settings.sortDir === 'desc';
   $('#btnDir').textContent = desc ? '↓' : '↑';
-  $('#btnDir').title = desc ? '当前降序，点击切换升序' : '当前升序，点击切换降序';
+  $('#btnDir').title = desc
+    ? pick('当前降序，点击切换升序', 'Currently descending — click for ascending')
+    : pick('当前升序，点击切换降序', 'Currently ascending — click for descending');
 }
 
 /* ---------------- 启动 ---------------- */
 if (!storageOK) {
-  setTimeout(() => toast('当前环境无法保存数据（file:// 限制），建议用本地服务器或线上版'), 600);
+  setTimeout(() => toast(pick('当前环境无法保存数据（file:// 限制），建议用本地服务器或线上版',
+    'This environment cannot save data (file:// restriction). Serve it over HTTP or use the hosted version.')), 600);
 }
 // 老数据补齐 tags 字段
 state.tracks.forEach(t => { if (!Array.isArray(t.tags)) t.tags = []; });
 applyTheme(state.settings.theme);
-syncSortUI();
-renderAll();
-syncPlayIcon();
+LANG = state.settings.lang === 'en' ? 'en' : 'zh';
+applyLang();
 
 /* 每 5 秒补存一次，防止异常关闭丢数据 */
 setInterval(() => { if (storageOK) { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} } }, 5000);
