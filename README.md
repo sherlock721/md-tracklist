@@ -102,7 +102,33 @@ python3 -m http.server 8000
 
 Serving over HTTP is recommended: Safari refuses to write to `localStorage` on `file://`, so data won't be saved automatically when opened that way (the app warns you). Chrome generally has no such restriction.
 
-### Running locally with a folder picker
+### Desktop app (macOS) — the version without compromises
+
+A web page may only write into a folder you pick when it is served from `https` or `localhost` in Chromium. That restriction is not something the app can work around. The desktop build is a real macOS application: it asks for a folder with the native panel and copies the files itself, so there is no ZIP, no origin juggling, no "open this page in Chrome".
+
+```bash
+cd desktop
+npm install
+npm run build          # -> desktop/dist/MD 刻录排曲-darwin-arm64/MD 刻录排曲.app
+```
+
+Drag the resulting `.app` into **/Applications**. Or run straight from source:
+
+```bash
+cd desktop && npm start
+```
+
+What the desktop build adds:
+
+- **Pack to folder** opens the native macOS folder chooser and writes the album folder directly, then offers **Show in Finder**
+- **The library remounts itself** — each track remembers its absolute path, so after relaunching you can hit play immediately instead of re-selecting files
+- No browser permission prompts, no `file://` limits, works offline
+
+The UI source is shared: `desktop/scripts/sync.js` copies the single `index.html` into the app before every build, so the browser and desktop versions never drift apart.
+
+The prebuilt bundle is **Apple Silicon (arm64)**. On Intel, change `--arch=arm64` to `--arch=x64` in `desktop/package.json`.
+
+### Running the browser version with a folder picker
 
 **Pack to folder** needs a real HTTP origin. On macOS, double-click **`start.command`** — it starts a local server on port 8123 and opens Chrome at `http://127.0.0.1:8123`, which is the only combination that lets the page write into a folder you choose.
 
@@ -122,7 +148,7 @@ The repo is a single `index.html`, so just point Pages at the `main` branch root
 ## About data persistence
 
 - Track info, durations, and album structure live in `localStorage` and survive closing the browser.
-- **Audio files themselves are not stored** — a single lossless disc can run to hundreds of megabytes, which the browser can't hold. After a refresh your tracks and duration math still work, but playback will report the file as unmounted. Click "重新挂载" (remount) in the top right and pick the file or folder again; tracks are matched back by filename and size.
+- **Audio files themselves are not stored** — a single lossless disc can run to hundreds of megabytes, which the browser can't hold. After a refresh your tracks and duration math still work, but playback will report the file as unmounted. Click "重新挂载" (remount) in the top right and pick the file or folder again; tracks are matched back by filename and size. **The desktop app skips this step** — it records each file's path and remounts the whole library as soon as it launches.
 - Moving machines or clearing the cache: use Backup to export JSON, then Restore to load it back.
 
 ## Format support

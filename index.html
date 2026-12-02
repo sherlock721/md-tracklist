@@ -1014,6 +1014,18 @@ function saveState() {
   }, 250);
 }
 
+/** 立即落盘：关窗、切后台、刷新前调用，避免 250ms 防抖窗口内丢数据 */
+function flushSave() {
+  if (!storageOK) return;
+  clearTimeout(saveTimer);
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+}
+window.addEventListener('beforeunload', flushSave);
+window.addEventListener('pagehide', flushSave);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') flushSave();
+});
+
 let state = loadState() || defaultState();
 if (!state.albums.length) {
   const a = { id: uid(), name: pick('我的第一张碟', 'My first disc'), note: '', trackIds: [], createdAt: Date.now() };
@@ -1024,8 +1036,40 @@ if (!state.albums.some(a => a.id === state.currentAlbumId)) {
   state.currentAlbumId = state.albums[0].id;
 }
 
-/** 运行时文件表：trackId -> File（不持久化） */
+/** 运行时文件表：trackId -> File | 懒挂载占位（不持久化） */
 const fileMap = new Map();
+
+/* ---------------- 桌面版桥接 ----------------
+ * 桌面版（Electron）由主进程直接写磁盘，不再受 File System Access API 的限制。
+ * 占位对象形如 { __lazy:true, path, name, size }，只在真正播放前才读盘。
+ */
+const isDesktop = () => !!(window.mdNative && window.mdNative.available);
+
+/** 文件在本机的绝对路径；浏览器环境返回空串 */
+function nativePathOf(f) {
+  if (!f) return '';
+  if (f.path) return f.path;
+  if (!isDesktop()) return '';
+  try { return window.mdNative.pathFor(f) || ''; } catch (e) { return ''; }
+}
+
+/** 占位 -> 真 File（只读一次，读完替换掉占位） */
+async function ensureFile(id) {
+  const f = fileMap.get(id);
+  if (!f) return null;
+  if (!f.__lazy) return f;
+  try {
+    const buf = await window.mdNative.readFile(f.path);
+    const file = new File([buf], f.name || 'audio', { type: '' });
+    fileMap.set(id, file);
+    return file;
+  } catch (err) {
+    fileMap.delete(id);
+    renderLibrary(); renderAlbumTracks();
+    toast(pick('原文件已不在原来的位置：', 'The original file has moved: ') + f.path);
+    return null;
+  }
+}
 /** 运行时对象 URL */
 let curUrl = null;
 
@@ -1257,6 +1301,7 @@ async function importFiles(fileList) {
 
   for (let i = 0; i < files.length; i++) {
     const f = files[i];
+    const srcPath = nativePathOf(f);
     statusEl.textContent = pick(`读取 ${i + 1}/${files.length}…`, `Reading ${i + 1}/${files.length}…`);
 
     const nameKey = f.name + '|' + f.size;
@@ -1270,6 +1315,7 @@ async function importFiles(fileList) {
     }
     if (exist) {
       exist.key = fullKey;
+      if (srcPath) exist.srcPath = srcPath;
       fileMap.set(exist.id, f);
       remounted++;
       continue;
@@ -1291,6 +1337,7 @@ async function importFiles(fileList) {
       album: tag.album,
       duration: dur,
       tags: [],
+      srcPath: srcPath || '',
       addedAt: Date.now()
     });
     fileMap.set(state.tracks[state.tracks.length - 1].id, f);
@@ -1359,11 +1406,12 @@ function setNow(id) {
   renderAlbumTracks();
 }
 
-function playById(id, ids) {
+async function playById(id, ids) {
   const t = trackById(id);
   if (!t) return;
-  const f = fileMap.get(id);
-  if (!f) { toast(pick('这首还没挂载文件，点右上角「重新挂载」选择原文件', 'No file mounted for this track — click Remount at the top right')); return; }
+  if (!fileMap.has(id)) { toast(pick('这首还没挂载文件，点右上角「重新挂载」选择原文件', 'No file mounted for this track — click Remount at the top right')); return; }
+  const f = await ensureFile(id);
+  if (!f) return;
   queue = (ids && ids.length) ? ids.slice() : [id];
   qIndex = queue.indexOf(id);
   if (qIndex < 0) qIndex = 0;
@@ -2375,6 +2423,15 @@ function packPanel(title) {
       }
     },
     path(text) { q('.pk-path').textContent = text || ''; },
+    /** 在「关闭」左边加一个附加动作按钮 */
+    addAction(label, fn) {
+      const b = document.createElement('button');
+      b.className = 'btn';
+      b.textContent = label;
+      b.onclick = fn;
+      q('.dlg-ops').prepend(b);
+      return b;
+    },
     done(text, ok = true) {
       q('p').textContent = text;
       q('.pk-bar').classList.remove('indet');
@@ -2451,6 +2508,9 @@ $('#btnPack').onclick = async () => {
 
   const folderName = safeName(a.name, 'album');
 
+  // 桌面版：直连磁盘，没有浏览器那套限制
+  if (isDesktop()) return packNative(a, ids, folderName);
+
   // 浏览器没有这个接口：Safari / Firefox
   if (!window.showDirectoryPicker) {
     const c = await choiceDialog({
@@ -2516,6 +2576,88 @@ async function retryPicker(a, ids, folderName) {
   } catch (err) {
     if (err && err.name === 'AbortError') return;
     toast(pick('仍然无法写入目录：', 'Still cannot write to a folder: ') + ((err && err.name) || err));
+  }
+}
+
+/** 桌面版：原生目录面板 + 主进程复制，直接落盘 */
+async function packNative(a, ids, folderName) {
+  // 自动化测试可以用 __pickFolderOverride 跳过原生弹窗，正常使用走系统面板
+  const baseDir = window.__pickFolderOverride || await window.mdNative.pickFolder();
+  if (!baseDir) return;   // 用户取消
+
+  const existed = await window.mdNative.folderExists(baseDir, folderName);
+  if (existed) {
+    const r = await askDialog({
+      title: pick('文件夹已存在', 'Folder already exists'),
+      msg: pick(`「${folderName}」里已有内容。继续会覆盖同名文件，其他文件不动。`,
+                `"${folderName}" already exists. Same-named files will be overwritten; everything else is left alone.`),
+      okText: pick('继续', 'Continue'),
+    });
+    if (!r.ok) return;
+  }
+
+  const used = new Set();
+  const plan = [];
+  const missing = [];
+  ids.forEach((id, i) => {
+    const t = trackById(id);
+    const f = fileMap.get(id);
+    if (!f) return;
+    const src = f.path || t.srcPath || nativePathOf(f);
+    if (!src) { missing.push(t.title); return; }
+    plan.push({ t, src, name: packFileName(t, i, used) });
+  });
+
+  if (!plan.length) {
+    toast(pick('没有可复制的文件，先「重新挂载」再试', 'Nothing to copy — remount the files first'));
+    return;
+  }
+
+  const panel = packPanel(pick('正在打包', 'Packing'));
+  panel.set(pick(`复制 ${plan.length} 首…`, `Copying ${plan.length} track(s)…`), 0);
+  const off = window.mdNative.onPackProgress(d => {
+    panel.set(pick(`写入 ${d.i}/${d.total} · ${d.name}`, `Writing ${d.i} of ${d.total} · ${d.name}`),
+      d.i / d.total);
+  });
+
+  let res;
+  try {
+    res = await window.mdNative.pack({
+      baseDir,
+      folderName,
+      files: plan.map(p => ({ src: p.src, name: p.name })),
+      tracklist: tracklistText(a),
+      m3u: m3uText(plan.map(p => ({ name: p.name, dur: p.t.duration, title: p.t.title, artist: p.t.artist }))),
+    });
+  } catch (err) {
+    off();
+    panel.done(pick('打包失败：', 'Packing failed: ') + (err && err.message ? err.message : err), false);
+    return;
+  }
+  off();
+
+  if (!res || !res.ok) {
+    panel.done(pick('打包失败：无法创建目标文件夹', 'Packing failed: could not create the target folder'), false);
+    return;
+  }
+
+  panel.path(res.dir);
+  panel.addAction(pick('在 Finder 中显示', 'Show in Finder'),
+    () => window.mdNative.revealPath(res.dir));
+
+  const failed = res.errors ? res.errors.length : 0;
+  const skipped = ids.length - plan.length;
+  if (failed) {
+    panel.done(pick(
+      `写入 ${res.written.length} 首，${failed} 首失败：${res.errors[0].message}`,
+      `Wrote ${res.written.length} track(s), ${failed} failed: ${res.errors[0].message}`), false);
+  } else {
+    panel.done(pick(
+      `完成：${res.written.length} 首 + 清单 + 播放列表` +
+      (skipped ? `，跳过 ${skipped} 首未挂载` : '') + (missing.length ? `，${missing.length} 首路径丢失` : ''),
+      `Done: ${res.written.length} track(s) + tracklist + playlist` +
+      (skipped ? `, ${skipped} skipped (not mounted)` : '') + (missing.length ? `, ${missing.length} with a lost path` : '')));
+    toast(pick('已打包到 ', 'Packed to ') + folderName);
   }
 }
 
@@ -2792,7 +2934,7 @@ function syncSortUI() {
 }
 
 /* ---------------- 启动 ---------------- */
-if (!storageOK) {
+if (!storageOK && !isDesktop()) {
   setTimeout(() => toast(pick('当前环境无法保存数据（file:// 限制），建议用本地服务器或线上版',
     'This environment cannot save data (file:// restriction). Serve it over HTTP or use the hosted version.')), 600);
 }
@@ -2801,6 +2943,26 @@ state.tracks.forEach(t => { if (!Array.isArray(t.tags)) t.tags = []; });
 applyTheme(state.settings.theme);
 LANG = state.settings.lang === 'en' ? 'en' : 'zh';
 applyLang();
+
+/* 桌面版：启动时按上次记录的路径自动恢复挂载，不用每次重新选文件 */
+(async function restoreDesktopMounts() {
+  if (!isDesktop()) return;
+  const pending = state.tracks.filter(t => t.srcPath && !fileMap.has(t.id));
+  if (!pending.length) return;
+  let stats = [];
+  try { stats = await window.mdNative.stat(pending.map(t => t.srcPath)); } catch (e) { return; }
+  let ok = 0;
+  pending.forEach((t, i) => {
+    const s = stats[i];
+    if (!s || !s.exists) return;
+    fileMap.set(t.id, { __lazy: true, path: t.srcPath, name: t.name, size: s.size });
+    ok++;
+  });
+  if (ok) {
+    renderAll();
+    setTimeout(() => toast(pick(`已自动恢复 ${ok} 首的挂载`, `Restored ${ok} track(s) automatically`)), 900);
+  }
+})();
 
 /* 每 5 秒补存一次，防止异常关闭丢数据 */
 setInterval(() => { if (storageOK) { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} } }, 5000);

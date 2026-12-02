@@ -1,0 +1,17 @@
+{
+  "name": "md-tracklist",
+  "productName": "MD 刻录排曲",
+  "version": "1.0.0",
+  "description": "MiniDisc 专辑排曲与刻录时长计算器（桌面版）",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "sync": "node scripts/sync.js",
+    "start": "npm run sync && electron .",
+    "build": "npm run sync && electron-packager . \"MD 刻录排曲\" --platform=darwin --arch=arm64 --icon=build/icon.icns --out=dist --overwrite --app-bundle-id=cn.mddeck.tracklist --app-version=1.0.0 --prune=true --ignore=\"^/dist\" --ignore=\"^/test\" --ignore=\"^/build/icon.iconset\" --ignore=\"^/scripts\""
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.3.6",
+    "electron": "^45.5.0"
+  }
+}
