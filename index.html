@@ -2404,7 +2404,32 @@ function m3uText(list) {
   return out.join('\n') + '\n';
 }
 
-/** 主入口：优先直接写入所选文件夹，不支持则打包 ZIP */
+/** 多选一弹窗：返回所选 value，取消返回 null */
+function choiceDialog({ title, msg, options }) {
+  const mask = document.createElement('div');
+  mask.className = 'mask';
+  mask.innerHTML = `<div class="dialog" style="width:min(440px,92vw)">
+    <h3></h3>
+    <p style="white-space:pre-wrap"></p>
+    <div class="dlg-ops" style="flex-wrap:wrap;row-gap:8px"></div>
+  </div>`;
+  mask.querySelector('h3').textContent = title;
+  mask.querySelector('p').textContent = msg || '';
+  const ops = mask.querySelector('.dlg-ops');
+  return new Promise(resolve => {
+    options.forEach(o => {
+      const b = document.createElement('button');
+      b.className = 'btn' + (o.primary ? ' primary' : '') + (o.danger ? ' danger' : '');
+      b.textContent = o.label;
+      b.onclick = () => { mask.remove(); resolve(o.value); };
+      ops.appendChild(b);
+    });
+    mask.addEventListener('click', e => { if (e.target === mask) { mask.remove(); resolve(null); } });
+    document.body.appendChild(mask);
+  });
+}
+
+/** 主入口：优先直接写入所选文件夹，不支持或被拒时明确询问，绝不静默降级 */
 $('#btnPack').onclick = async () => {
   const a = curAlbum();
   if (!a || !a.trackIds.length) { toast(pick('专辑里还没有曲目', 'The album is empty')); return; }
@@ -2425,18 +2450,74 @@ $('#btnPack').onclick = async () => {
   }
 
   const folderName = safeName(a.name, 'album');
-  let root = null;
-  if (window.showDirectoryPicker) {
-    try {
-      root = await window.showDirectoryPicker({ id: 'md-pack', mode: 'readwrite' });
-    } catch (err) {
-      if (err && err.name === 'AbortError') return;   // 用户主动取消
-      root = null;                                     // 不支持或被拒 → 退回 ZIP
-    }
+
+  // 浏览器没有这个接口：Safari / Firefox
+  if (!window.showDirectoryPicker) {
+    const c = await choiceDialog({
+      title: pick('这个浏览器不能直接写入文件夹', 'This browser cannot write to a folder'),
+      msg: pick(
+        'Safari 和 Firefox 都没有开放「让网页写入指定文件夹」的接口，所以只能打包成 ZIP。\n\n'
+        + '想要直接复制到文件夹，请用 Chrome 或 Edge 打开本页。',
+        'Safari and Firefox do not expose an API that lets a page write into a folder you pick, so a ZIP is the only option.\n\n'
+        + 'To copy straight into a folder, open this page in Chrome or Edge.'),
+      options: [
+        { label: pick('下载 ZIP', 'Download ZIP'), value: 'zip', primary: true },
+        { label: pick('取消', 'Cancel'), value: null },
+      ],
+    });
+    if (c === 'zip') packToZip(a, ids, folderName);
+    return;
   }
-  if (root) return packToDirectory(a, ids, root, folderName);
-  return packToZip(a, ids, folderName);
+
+  // 有接口：必须在这一拍的用户手势里调用
+  try {
+    const root = await window.showDirectoryPicker({ id: 'md-pack', mode: 'readwrite' });
+    return packToDirectory(a, ids, root, folderName);
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;   // 用户自己按了取消
+    const why = (err && (err.name || err.message)) || 'Error';
+    const isFile = location.protocol === 'file:';
+    const c = await choiceDialog({
+      title: pick('浏览器不允许直接写文件夹', 'The browser blocks folder writes here'),
+      msg: pick(
+        `原因：${why}\n\n`
+        + (isFile
+          ? '你是用 file:// 直接打开这个文件的。浏览器出于安全禁止本地文件页面写目录，换哪个浏览器都一样。\n\n'
+          : '当前环境不允许写本地目录（内置预览窗口、iframe 里通常都不行）。\n\n')
+        + '要直接写入文件夹，请用 Chrome / Edge 打开 http://localhost 地址：\n'
+        + '· 双击 start.command（自动起服务并打开 Chrome）\n'
+        + '· 或执行 python3 -m http.server 8123，再访问 127.0.0.1:8123\n\n'
+        + '换地址后曲库是空的：先在旧页面「备份」，到新地址「恢复」。',
+        `Reason: ${why}\n\n`
+        + (isFile
+          ? 'The page was opened straight from disk via file://. For security, browsers refuse to let a page write to local folders that way — any browser.\n\n'
+          : 'This context does not allow writing to local folders (embedded preview panes and iframes usually cannot).\n\n')
+        + 'Fix: open it in Chrome / Edge over http://localhost.\n'
+        + '· Double-click start.command in this repo (starts a server and opens Chrome)\n'
+        + '· or run python3 -m http.server 8123 here, then visit http://127.0.0.1:8123\n\n'
+        + 'The library starts empty at the new address — use Backup on the old page and Restore here.'),
+      options: [
+        { label: pick('重试选择文件夹', 'Try the folder again'), value: 'retry', primary: true },
+        { label: pick('下载 ZIP', 'Download ZIP'), value: 'zip' },
+        { label: pick('取消', 'Cancel'), value: null },
+      ],
+    });
+    if (c === 'retry') return retryPicker(a, ids, folderName);
+    if (c === 'zip') return packToZip(a, ids, folderName);
+    return;
+  }
 };
+
+/** 重试：从弹窗按钮点进来，同样带着用户手势 */
+async function retryPicker(a, ids, folderName) {
+  try {
+    const root = await window.showDirectoryPicker({ id: 'md-pack', mode: 'readwrite' });
+    return packToDirectory(a, ids, root, folderName);
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    toast(pick('仍然无法写入目录：', 'Still cannot write to a folder: ') + ((err && err.name) || err));
+  }
+}
 
 /** 路径一：File System Access API，直接写进用户选的文件夹 */
 async function packToDirectory(a, ids, root, folderName) {

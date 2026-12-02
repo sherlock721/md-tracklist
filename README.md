@@ -102,6 +102,19 @@ python3 -m http.server 8000
 
 Serving over HTTP is recommended: Safari refuses to write to `localStorage` on `file://`, so data won't be saved automatically when opened that way (the app warns you). Chrome generally has no such restriction.
 
+### Running locally with a folder picker
+
+**Pack to folder** needs a real HTTP origin. On macOS, double-click **`start.command`** — it starts a local server on port 8123 and opens Chrome at `http://127.0.0.1:8123`, which is the only combination that lets the page write into a folder you choose.
+
+Or do it by hand:
+
+```bash
+python3 -m http.server 8123
+# then open http://127.0.0.1:8123 in Chrome or Edge
+```
+
+Note that `http://127.0.0.1:8123` is a **different origin** from `file://`, so the library starts out empty there. Export a JSON backup from the old page and restore it in the new one.
+
 ### Deploying to GitHub Pages
 
 The repo is a single `index.html`, so just point Pages at the `main` branch root (Settings → Pages).
@@ -127,7 +140,12 @@ Older Chinese MP3s very often declare `ISO-8859-1` in ID3 while actually storing
 
 Current Chrome, Edge, and Safari. Built on the native `<audio>` element, the File API, and drag and drop — no build step, no third-party libraries.
 
-Packing works in two modes. Chromium browsers (Chrome, Edge) write straight into the folder you pick, via the File System Access API. Safari and Firefox have no way to write to a folder, so the app packages the same content as a ZIP download instead — unzip it and you get an identical folder. The button falls back automatically; nothing to configure.
+Packing writes straight into the folder you pick in **Chromium browsers (Chrome, Edge)**, served over `https://` or `http://localhost`. Two situations block it, and neither is the app's fault:
+
+- **Safari and Firefox** expose no API that lets a page write into a folder you choose. The app offers a ZIP instead — but only after asking, never silently.
+- **`file://`** — double-clicking `index.html` — is blocked by Chrome itself; browsers forbid directory writes from local files, in every browser.
+
+When the folder picker can't open, the app tells you exactly which case it hit and offers **Try again** or **Download ZIP**. It never quietly degrades.
 
 ## License
 

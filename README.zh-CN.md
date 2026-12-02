@@ -102,6 +102,19 @@ python3 -m http.server 8000
 
 推荐用本地服务器打开：Safari 在 `file://` 下会拒绝写入 localStorage，用 `file://` 打开时数据不会自动保存（页面会提示）。Chrome 一般没这个限制。
 
+### 想在本地直接用「打包到文件夹」
+
+这个功能必须有真实的 HTTP 地址，`file://` 不行。macOS 上直接**双击仓库里的 `start.command`**：它会起一个 8123 端口的本地服务，并用 Chrome 打开 `http://127.0.0.1:8123`。
+
+或者手动来：
+
+```bash
+python3 -m http.server 8123
+# 然后用 Chrome / Edge 打开 http://127.0.0.1:8123
+```
+
+注意 `http://127.0.0.1:8123` 和 `file://` 是**两个不同的源**，曲库在那边是空的。先在原页面「备份」导出 JSON，再到新地址「恢复」一下。
+
 ### 发布到 GitHub Pages
 
 整个仓库就一个 `index.html`，推到 GitHub 后在仓库 Settings → Pages 里选 `main` 分支根目录即可。
@@ -127,7 +140,12 @@ python3 -m http.server 8000
 
 Chrome / Edge / Safari 新版都可以。用的是原生 `<audio>`、File API、Drag & Drop，没有构建步骤，没有第三方库。
 
-打包分两种模式，自动判断：Chrome / Edge 走 File System Access API，直接写进你选的那个文件夹；Safari 和 Firefox 没有写目录的权限，同样的内容会打包成一个 ZIP 下载，解压后就是同样结构的文件夹。按钮自己会退，不用你选。
+**打包到文件夹**只能在 Chrome / Edge 通过 `https://` 或 `http://localhost` 打开时生效。两种情况下会失败，都不是代码的问题：
+
+- **Safari 和 Firefox** 没有提供让网页写入指定文件夹的接口 —— 程序会先问你要不要 ZIP，不会偷偷换掉。
+- **`file://`**（直接双击 `index.html`）会被 Chrome 自己拦下来：所有浏览器都禁止本地文件页面写目录。
+
+选不了目录时，程序会明确告诉你是哪一种情况，并给出「重试选择文件夹 / 下载 ZIP」两个选项，不会再静默降级。
 
 ## License
 
