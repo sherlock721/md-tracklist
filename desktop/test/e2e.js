@@ -179,6 +179,16 @@ app.whenReady().then(async () => {
   const panelText = await js(`[...document.querySelectorAll('.mask .dialog p')].map(p => p.textContent).join(' | ')`);
   check('进度面板给出完成提示', /完成|Done/.test(panelText), panelText.slice(0, 60));
 
+  // --- 5. 目录导入也要带绝对路径 ---
+  const { root: root2 } = await wc.debugger.sendCommand('DOM.getDocument');
+  const dirNode = await wc.debugger.sendCommand('DOM.querySelector', { nodeId: root2.nodeId, selector: '#dirInput' });
+  await wc.debugger.sendCommand('DOM.setFileInputFiles', { nodeId: dirNode.nodeId, files: [TMP] });
+  await sleep(1200);
+  const dirPaths = await js('state.tracks.map(t => t.srcPath)');
+  check('目录导入同样记录绝对路径', dirPaths.length === 3 && dirPaths.every(p => p && p.startsWith(TMP)),
+    JSON.stringify(dirPaths.map(p => p ? p.split('/').pop() : '')));
+  check('目录导入不会重复入库', await js('state.tracks.length === 3'), 'tracks=' + await js('state.tracks.length'));
+
   const shot = await wc.capturePage();
   fs.writeFileSync('/tmp/mdtest-shot.png', shot.toPNG());
 

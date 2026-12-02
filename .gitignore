@@ -1,6 +1,5 @@
 .DS_Store
 desktop/node_modules/
-desktop/dist/
+desktop/dist*/
 desktop/renderer/index.html
 desktop/build/icon.iconset/
-desktop/dist-new/

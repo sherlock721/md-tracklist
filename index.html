@@ -2609,7 +2609,12 @@ async function packNative(a, ids, folderName) {
   });
 
   if (!plan.length) {
-    toast(pick('没有可复制的文件，先「重新挂载」再试', 'Nothing to copy — remount the files first'));
+    await askDialog({
+      title: pick('找不到这几首的原文件', 'Cannot find the source files'),
+      msg: pick('曲目里没有记录到可用路径。点右上角「重新挂载」，用「导入文件」或「导入文件夹」重新选一次，再打包即可。',
+                'No usable file paths were recorded. Click Remount at the top right, re-select with Import files or Import folder, then pack again.'),
+      okText: pick('知道了', 'Got it'),
+    });
     return;
   }
 
@@ -2654,9 +2659,9 @@ async function packNative(a, ids, folderName) {
   } else {
     panel.done(pick(
       `完成：${res.written.length} 首 + 清单 + 播放列表` +
-      (skipped ? `，跳过 ${skipped} 首未挂载` : '') + (missing.length ? `，${missing.length} 首路径丢失` : ''),
+      (skipped ? `，跳过 ${skipped} 首未挂载` : '') + (missing.length ? `，${missing.length} 首找不到原文件（请「重新挂载」）` : ''),
       `Done: ${res.written.length} track(s) + tracklist + playlist` +
-      (skipped ? `, ${skipped} skipped (not mounted)` : '') + (missing.length ? `, ${missing.length} with a lost path` : '')));
+      (skipped ? `, ${skipped} skipped (not mounted)` : '') + (missing.length ? `, ${missing.length} source file(s) missing — remount` : '')));
     toast(pick('已打包到 ', 'Packed to ') + folderName);
   }
 }
