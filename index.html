@@ -551,6 +551,12 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
 .tp-list{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:7px;max-height:110px;overflow:auto}
 .tp-empty{font-size:11px;color:var(--txt-3)}
 .dlg-ops{display:flex;justify-content:flex-end;gap:8px}
+/* 打包进度 */
+.pk-bar{height:6px;border-radius:99px;background:var(--field);overflow:hidden;margin:2px 0 10px}
+.pk-fill{height:100%;width:0;background:linear-gradient(90deg,#e8a038,#cf8a24);transition:width .18s}
+.pk-bar.indet .pk-fill{width:35%;animation:pkSlide 1.1s ease-in-out infinite}
+@keyframes pkSlide{0%{transform:translateX(-100%)}100%{transform:translateX(300%)}}
+.pk-path{font-size:11px;color:var(--txt-3);word-break:break-all;line-height:1.6;margin-bottom:12px}
 .toast{
   position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);
   background:var(--toast);border:1px solid var(--line-2);color:var(--toast-fg);
@@ -691,6 +697,7 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
       </div>
 
       <div class="alb-acts">
+        <button class="btn primary" id="btnPack" data-i18n="alb.pack" data-i18n-title="alb.pack.title" title="按专辑顺序把曲目复制到以专辑名命名的文件夹">打包到文件夹</button>
         <button class="btn" id="btnFillIn" data-i18n="alb.fill">智能补满</button>
         <button class="btn" id="btnExportTxt" data-i18n="alb.exportTxt">导出清单</button>
         <button class="btn" id="btnExportCsv" data-i18n="alb.exportCsv">导出 CSV</button>
@@ -828,6 +835,8 @@ const UI_EN = {
   'cap.overhead': 'Per-track overhead',
   'cap.unit': 'sec',
   'alb.fill': 'Auto-fill',
+  'alb.pack': 'Pack to folder',
+  'alb.pack.title': 'Copy the tracks, in album order, into a folder named after the album',
   'alb.exportTxt': 'Export list',
   'alb.exportCsv': 'Export CSV',
   'alb.clear': 'Clear',
@@ -2236,9 +2245,8 @@ function exportBaseName() {
   return (a ? a.name : 'album').replace(/[\\/:*?"<>|]/g, '_');
 }
 
-$('#btnExportTxt').onclick = () => {
-  const a = curAlbum();
-  if (!a) return;
+/** 曲目清单正文（导出 TXT 与打包时写进文件夹共用） */
+function tracklistText(a) {
   const cap = state.settings.disc * 60;
   const margin = Math.max(0, Number(state.settings.marginSec) || 0);
   const oh = Math.max(0, Number(state.settings.trackOverheadSec) || 0);
@@ -2267,8 +2275,13 @@ $('#btnExportTxt').onclick = () => {
   lines.push(pick(
     `纯音频 ${fmt(audioTotal)}  +  预留 ${fmt(margin + oh * a.trackIds.length)}  =  ${fmt(total)}`,
     `audio ${fmt(audioTotal)}  +  reserved ${fmt(margin + oh * a.trackIds.length)}  =  ${fmt(total)}`));
+  return lines.join('\r\n');
+}
 
-  const blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+$('#btnExportTxt').onclick = () => {
+  const a = curAlbum();
+  if (!a) return;
+  const blob = new Blob(['\ufeff' + tracklistText(a)], { type: 'text/plain;charset=utf-8' });
   download(blob, exportBaseName() + pick('-曲目清单.txt', '-tracklist.txt'));
 };
 
@@ -2300,6 +2313,324 @@ function download(blob, filename) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   toast(pick('已导出 ', 'Exported ') + filename);
+}
+
+/* ---------------- 打包专辑到文件夹 ---------------- */
+
+/** 文件名 / 文件夹名安全化：去掉各系统非法字符，压缩空白，限长 */
+function safeName(s, fallback) {
+  const out = String(s == null ? '' : s)
+    .replace(/[\\/:*?"<>|]/g, '_')
+    .replace(/[\u0000-\u001f]/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/^[.\s]+|[.\s]+$/g, '')
+    .slice(0, 80)
+    .trim();
+  return out || fallback;
+}
+
+/** 取原文件扩展名，取不到就空着（不瞎猜格式） */
+function extOf(t) {
+  const m = /(\.[A-Za-z0-9]{1,6})$/.exec(t.name || '');
+  return m ? m[1].toLowerCase() : '';
+}
+
+/** 专辑内文件名：`01 标题 - 艺术家.flac`，重名自动加序号 */
+function packFileName(t, idx, used) {
+  const base = String(idx + 1).padStart(2, '0') + ' ' +
+    safeName(t.title, 'track') +
+    (t.artist ? ' - ' + safeName(t.artist, '') : '');
+  const ext = extOf(t);
+  let name = base + ext;
+  let n = 2;
+  while (used.has(name.toLowerCase())) { name = base + ' (' + n + ')' + ext; n++; }
+  used.add(name.toLowerCase());
+  return name;
+}
+
+/** 进度面板：独立于通用弹窗，可反复更新 */
+function packPanel(title) {
+  const mask = document.createElement('div');
+  mask.className = 'mask';
+  mask.innerHTML = `<div class="dialog">
+    <h3></h3>
+    <p style="min-height:32px"></p>
+    <div class="pk-bar"><div class="pk-fill"></div></div>
+    <div class="pk-path"></div>
+    <div class="dlg-ops"><button class="btn" disabled>${esc(pick('关闭', 'Close'))}</button></div>
+  </div>`;
+  const q = s => mask.querySelector(s);
+  q('h3').textContent = title;
+  const btn = q('.dlg-ops .btn');
+  btn.onclick = () => mask.remove();
+  document.body.appendChild(mask);
+  return {
+    set(text, pct) {
+      q('p').textContent = text;
+      const bar = q('.pk-bar');
+      if (pct == null) { bar.classList.add('indet'); }
+      else {
+        bar.classList.remove('indet');
+        q('.pk-fill').style.width = Math.max(0, Math.min(1, pct)) * 100 + '%';
+      }
+    },
+    path(text) { q('.pk-path').textContent = text || ''; },
+    done(text, ok = true) {
+      q('p').textContent = text;
+      q('.pk-bar').classList.remove('indet');
+      q('.pk-fill').style.width = '100%';
+      if (!ok) q('.pk-fill').style.background = 'var(--bad)';
+      btn.disabled = false;
+      btn.classList.add('primary');
+    },
+  };
+}
+
+/** 写一个文本文件进目录句柄 */
+async function writeTextTo(dir, name, text, bom = false) {
+  const fh = await dir.getFileHandle(name, { create: true });
+  const w = await fh.createWritable();
+  await w.write(new Blob([(bom ? '\ufeff' : '') + text], { type: 'text/plain;charset=utf-8' }));
+  await w.close();
+}
+
+/** m3u8 播放列表：刻录或归档后，播放器能直接按顺序打开 */
+function m3uText(list) {
+  const out = ['#EXTM3U'];
+  for (const e of list) {
+    out.push('#EXTINF:' + Math.round(e.dur || 0) + ',' + (e.artist || '') + (e.artist ? ' - ' : '') + e.title);
+    out.push(e.name);
+  }
+  return out.join('\n') + '\n';
+}
+
+/** 主入口：优先直接写入所选文件夹，不支持则打包 ZIP */
+$('#btnPack').onclick = async () => {
+  const a = curAlbum();
+  if (!a || !a.trackIds.length) { toast(pick('专辑里还没有曲目', 'The album is empty')); return; }
+  const ids = a.trackIds.filter(id => trackById(id));
+  const mounted = ids.filter(id => fileMap.has(id));
+  if (!mounted.length) {
+    askDialog({
+      title: pick('音频文件未挂载', 'Audio files not mounted'),
+      msg: pick('打包需要真实的音频文件。请点右上角「重新挂载」，选择当初导入的那批文件（只需要时长的话可以不管）。',
+                'Packing needs the actual audio files. Click "Remount" at the top right and pick the same files you imported.'),
+      okText: pick('知道了', 'Got it'),
+    });
+    return;
+  }
+  if (mounted.length < ids.length) {
+    toast(pick(`${ids.length - mounted.length} 首未挂载，将被跳过`,
+               `${ids.length - mounted.length} track(s) not mounted — skipped`));
+  }
+
+  const folderName = safeName(a.name, 'album');
+  let root = null;
+  if (window.showDirectoryPicker) {
+    try {
+      root = await window.showDirectoryPicker({ id: 'md-pack', mode: 'readwrite' });
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;   // 用户主动取消
+      root = null;                                     // 不支持或被拒 → 退回 ZIP
+    }
+  }
+  if (root) return packToDirectory(a, ids, root, folderName);
+  return packToZip(a, ids, folderName);
+};
+
+/** 路径一：File System Access API，直接写进用户选的文件夹 */
+async function packToDirectory(a, ids, root, folderName) {
+  let exists = false;
+  try { await root.getDirectoryHandle(folderName); exists = true; } catch (e) { /* 不存在 */ }
+  if (exists) {
+    const r = await askDialog({
+      title: pick('文件夹已存在', 'Folder already exists'),
+      msg: pick(`「${folderName}」里已有内容。继续会覆盖同名文件，其他文件不动。`,
+                `"${folderName}" already exists. Same-named files will be overwritten; everything else is left alone.`),
+      okText: pick('继续', 'Continue'),
+    });
+    if (!r.ok) return;
+  }
+
+  const panel = packPanel(pick('正在打包', 'Packing'));
+  const used = new Set();
+  const written = [];
+  try {
+    const dir = await root.getDirectoryHandle(folderName, { create: true });
+    const total = ids.length;
+    for (let i = 0; i < total; i++) {
+      const t = trackById(ids[i]);
+      const f = fileMap.get(ids[i]);
+      panel.set(pick(`写入 ${i + 1}/${total} · ${t.title}`, `Writing ${i + 1} of ${total} · ${t.title}`), i / total);
+      if (!f) continue;
+      const name = packFileName(t, i, used);
+      const fh = await dir.getFileHandle(name, { create: true });
+      const w = await fh.createWritable();
+      await w.write(f);
+      await w.close();
+      written.push({ name, dur: t.duration, title: t.title, artist: t.artist });
+    }
+    await writeTextTo(dir, pick('曲目清单.txt', 'tracklist.txt'), tracklistText(a), true);
+    await writeTextTo(dir, 'playlist.m3u8', m3uText(written));
+
+    const skipped = total - written.length;
+    panel.path(root.name + ' / ' + folderName);
+    panel.done(pick(
+      `完成：${written.length} 首 + 清单 + 播放列表` + (skipped ? `，跳过 ${skipped} 首未挂载` : ''),
+      `Done: ${written.length} track(s) + tracklist + playlist` + (skipped ? `, ${skipped} skipped (not mounted)` : '')));
+    toast(pick('已打包到 ', 'Packed to ') + folderName);
+  } catch (err) {
+    panel.done(pick('写入失败：', 'Write failed: ') + (err && err.message ? err.message : err), false);
+  }
+}
+
+/* --- 兜底：store 模式 ZIP（不压缩，音源本身就是压缩格式） --- */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+
+async function crc32Of(blob, onProgress) {
+  let crc = 0xFFFFFFFF;
+  const size = blob.size || 0;
+  let done = 0;
+  if (blob.stream) {
+    const reader = blob.stream().getReader();
+    for (;;) {
+      const rd = await reader.read();
+      if (rd.done) break;
+      const u8 = rd.value;
+      for (let i = 0; i < u8.length; i++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ u8[i]) & 0xFF];
+      done += u8.length;
+      if (onProgress && size) onProgress(done / size);
+    }
+  } else {
+    const u8 = new Uint8Array(await blob.arrayBuffer());
+    for (let i = 0; i < u8.length; i++) crc = (crc >>> 8) ^ CRC_TABLE[(crc ^ u8[i]) & 0xFF];
+    if (onProgress) onProgress(1);
+  }
+  return (crc ^ 0xFFFFFFFF) >>> 0;
+}
+
+function buildZip(entries) {
+  const enc = new TextEncoder();
+  const now = new Date();
+  const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+  const parts = [];
+  const central = [];
+  let offset = 0;
+  for (const e of entries) {
+    const nb = enc.encode(e.path);
+    const h = new Uint8Array(30 + nb.length);
+    const dv = new DataView(h.buffer);
+    dv.setUint32(0, 0x04034b50, true);
+    dv.setUint16(4, 20, true);       // 解压所需版本
+    dv.setUint16(6, 0x0800, true);   // bit 11：文件名为 UTF-8
+    dv.setUint16(8, 0, true);        // 0 = store
+    dv.setUint16(10, dosTime, true);
+    dv.setUint16(12, dosDate, true);
+    dv.setUint32(14, e.crc, true);
+    dv.setUint32(18, e.size, true);
+    dv.setUint32(22, e.size, true);
+    dv.setUint16(26, nb.length, true);
+    h.set(nb, 30);
+    parts.push(h, e.blob);
+    central.push({ nb, crc: e.crc, size: e.size, offset });
+    offset += 30 + nb.length + e.size;
+  }
+  const cdStart = offset;
+  let cdSize = 0;
+  for (const c of central) {
+    const h = new Uint8Array(46 + c.nb.length);
+    const dv = new DataView(h.buffer);
+    dv.setUint32(0, 0x02014b50, true);
+    dv.setUint16(4, 20, true);
+    dv.setUint16(6, 20, true);
+    dv.setUint16(8, 0x0800, true);
+    dv.setUint16(10, 0, true);
+    dv.setUint16(12, dosTime, true);
+    dv.setUint16(14, dosDate, true);
+    dv.setUint32(16, c.crc, true);
+    dv.setUint32(20, c.size, true);
+    dv.setUint32(24, c.size, true);
+    dv.setUint16(28, c.nb.length, true);
+    dv.setUint32(42, c.offset, true);
+    h.set(c.nb, 46);
+    parts.push(h);
+    cdSize += h.length;
+  }
+  const eocd = new Uint8Array(22);
+  const dv = new DataView(eocd.buffer);
+  dv.setUint32(0, 0x06054b50, true);
+  dv.setUint16(8, central.length, true);
+  dv.setUint16(10, central.length, true);
+  dv.setUint32(12, cdSize, true);
+  dv.setUint32(16, cdStart, true);
+  parts.push(eocd);
+  return new Blob(parts, { type: 'application/zip' });
+}
+
+/** 路径二：Safari / Firefox / file:// 打开时，打包成 ZIP 下载 */
+async function packToZip(a, ids, folderName) {
+  const panel = packPanel(pick('正在打包', 'Packing'));
+  const used = new Set();
+  const entries = [];
+  const list = [];
+  try {
+    for (let i = 0; i < ids.length; i++) {
+      const t = trackById(ids[i]);
+      const f = fileMap.get(ids[i]);
+      if (!f) continue;
+      const name = packFileName(t, i, used);
+      entries.push({ path: folderName + '/' + name, blob: f, size: f.size, dur: t.duration });
+      list.push({ name, dur: t.duration, title: t.title, artist: t.artist });
+      panel.set(pick(`读取 ${entries.length} · ${t.title}`, `Reading ${entries.length} · ${t.title}`), null);
+      await Promise.resolve();
+    }
+    entries.push({
+      path: folderName + '/' + pick('曲目清单.txt', 'tracklist.txt'),
+      blob: new Blob(['\ufeff' + tracklistText(a)], { type: 'text/plain;charset=utf-8' }),
+      size: 0, text: true,
+    });
+    entries.push({
+      path: folderName + '/playlist.m3u8',
+      blob: new Blob([m3uText(list)], { type: 'text/plain;charset=utf-8' }),
+      size: 0, text: true,
+    });
+    for (const e of entries) e.size = e.blob.size;
+
+    let idx = 0;
+    for (const e of entries) {
+      idx++;
+      panel.set(pick(`校验 ${idx}/${entries.length} · ${e.path.split('/').pop()}`,
+                     `Checksum ${idx} of ${entries.length} · ${e.path.split('/').pop()}`),
+                (idx - 1) / entries.length);
+      e.crc = await crc32Of(e.blob, p => panel.set(
+        pick(`校验 ${idx}/${entries.length} · ${e.path.split('/').pop()}`,
+             `Checksum ${idx} of ${entries.length} · ${e.path.split('/').pop()}`),
+        ((idx - 1) + p) / entries.length));
+    }
+
+    panel.set(pick('正在封装 ZIP…', 'Building ZIP…'), 0.99);
+    await Promise.resolve();
+    const blob = buildZip(entries);
+    download(blob, folderName + '.zip');
+    const sizeText = blob.size < 1048576
+      ? Math.max(1, Math.round(blob.size / 1024)) + ' KB'
+      : (blob.size / 1048576).toFixed(1) + ' MB';
+    panel.path(pick('浏览器不支持直接写入文件夹，已改为下载 ZIP；解压后就是同名文件夹。',
+                    'This browser cannot write to a folder directly, so a ZIP was downloaded. Unzip it to get the folder.'));
+    panel.done(pick(`完成：${list.length} 首 + 清单 + 播放列表（ZIP ${sizeText}）`,
+                    `Done: ${list.length} track(s) + tracklist + playlist (ZIP ${sizeText})`));
+  } catch (err) {
+    panel.done(pick('打包失败：', 'Packing failed: ') + (err && err.message ? err.message : err), false);
+  }
 }
 
 /* ---------------- 事件：播放器 ---------------- */

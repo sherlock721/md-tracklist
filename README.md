@@ -76,6 +76,16 @@ Both values are adjustable in the UI.
 - Auto-fill: picks tracks to fill the remaining space
 - Export the tracklist as TXT or CSV, ready for writing the disc label
 
+**Packing an album to a folder**
+- **Pack to folder** creates a new folder named after the album and copies the tracks into it **in album order**, numbered `01`, `02`, `03`…
+- You pick the destination folder once, in the normal system dialog
+- Each file is named `01 Title - Artist.flac`, keeping its original extension; characters that are illegal on Windows/macOS are replaced and over-long names are trimmed
+- `tracklist.txt` and `playlist.m3u8` are written into the same folder, so a burning tool or player picks up the running order directly
+- Tracks whose audio file isn't currently mounted are skipped and reported — the rest still pack
+- If the folder already exists, same-named files are overwritten and everything else is left alone
+
+![Packing an album to a folder](docs/screenshots/en-pack.png)
+
 **Capacity accounting**
 - One-click switch between 60 / 74 / 80-minute discs
 - Remaining time, pure audio time, reserved overhead, and percentage used
@@ -116,6 +126,8 @@ Older Chinese MP3s very often declare `ISO-8859-1` in ID3 while actually storing
 ## Browsers
 
 Current Chrome, Edge, and Safari. Built on the native `<audio>` element, the File API, and drag and drop — no build step, no third-party libraries.
+
+Packing works in two modes. Chromium browsers (Chrome, Edge) write straight into the folder you pick, via the File System Access API. Safari and Firefox have no way to write to a folder, so the app packages the same content as a ZIP download instead — unzip it and you get an identical folder. The button falls back automatically; nothing to configure.
 
 ## License
 
