@@ -23,9 +23,9 @@ else
 fi
 
 if [ -d "/Applications/Google Chrome.app" ]; then
-  open -na "Google Chrome" --args --new-window "$URL"
+  open -a "Google Chrome" "$URL"
 elif [ -d "/Applications/Microsoft Edge.app" ]; then
-  open -na "Microsoft Edge" --args --new-window "$URL"
+  open -a "Microsoft Edge" "$URL"
 else
   echo "没找到 Chrome / Edge。Safari 可以打开页面，但它不支持直接写入文件夹。"
   open "$URL"
