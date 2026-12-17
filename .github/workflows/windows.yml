@@ -35,7 +35,7 @@ jobs:
         shell: pwsh
         run: |
           $env:RUST_BACKTRACE = '1'
-          cargo test -p md-engine --no-fail-fast -- --test-threads=1 *> test.log
+          cargo test -p md-engine --no-fail-fast -- --test-threads=1 --nocapture *> test.log
           $code = $LASTEXITCODE
           Get-Content test.log -Tail 80
           Copy-Item test.log ../engine-test.log

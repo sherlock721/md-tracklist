@@ -350,13 +350,16 @@ mod tests {
             eprintln!("[skip] 无输出设备，跳过无效设备索引测试");
             return;
         }
+        eprintln!("[dbg] invalid-index: devices enumerated ok");
         let req = StreamRequest { device: Some(9999), sample_rate: 44100, buffer_frames: 512 };
+        eprintln!("[dbg] invalid-index: calling build_output_stream");
         let r = build_output_stream::<_, _>(
             &req,
             Arc::new(AtomicBool::new(false)),
             |buf, frames| buf[..frames * 2].fill(0.0),
             |_| {},
         );
+        eprintln!("[dbg] invalid-index: returned is_err={}", r.is_err());
         assert!(r.is_err());
     }
 }
