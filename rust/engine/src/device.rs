@@ -45,6 +45,10 @@ pub struct StreamMeta {
     pub buffer_fixed: bool,
 }
 
+/// 测试里串行化所有会触碰系统音频后端的调用（Windows WASAPI 上多线程并发枚举/开流
+/// 在无声卡的无头环境可能触发访问冲突）
+pub static DEVICE_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 const CANDIDATE_RATES: [u32; 10] = [
     8000, 16000, 22050, 32000, 44100, 48000, 88200, 96000, 176400, 192000,
 ];
@@ -309,6 +313,7 @@ mod tests {
 
     #[test]
     fn enumerates_devices_without_panicking() {
+        let _g = DEVICE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let devs = output_devices();
         // 无头环境可能为空，只要求不崩溃且字段自洽
         for d in &devs {
@@ -328,6 +333,7 @@ mod tests {
 
     #[test]
     fn invalid_device_index_is_a_clean_error() {
+        let _g = DEVICE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
         let req = StreamRequest { device: Some(9999), sample_rate: 44100, buffer_frames: 512 };
         let r = build_output_stream::<_, _>(
             &req,

@@ -41,6 +41,11 @@ struct Harness {
 }
 
 fn start_or_skip(rate: u32) -> Option<Harness> {
+    // 调用方持有 DEVICE_TEST_LOCK；没有输出设备的环境（如 CI runner）直接跳过
+    if crate::device::output_devices().is_empty() {
+        eprintln!("[skip] 无输出设备");
+        return None;
+    }
     let (tx, rx) = mpsc::channel();
     let engine = Engine::start(
         EngineConfig { device: None, sample_rate: rate, buffer_frames: 512 },
@@ -77,6 +82,7 @@ fn wait_for<F: Fn(&EngineEvent) -> bool>(rx: &mpsc::Receiver<EngineEvent>, timeo
 
 #[test]
 fn silence_sequence_runs_to_the_end_with_exact_length() {
+    let _g = crate::device::DEVICE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let Some(h) = start_or_skip(44100) else { return };
     let handle = h.engine.handle();
     let items = vec![
@@ -97,6 +103,7 @@ fn silence_sequence_runs_to_the_end_with_exact_length() {
 
 #[test]
 fn item_boundaries_fire_in_order_and_audio_plays() {
+    let _g = crate::device::DEVICE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let Some(h) = start_or_skip(44100) else { return };
     let dir = std::env::temp_dir();
     let wav = dir.join("md_engine_e2e_tone.wav");
@@ -147,6 +154,7 @@ fn break_peak_check(m: &MeterSnapshot) {
 
 #[test]
 fn tone_generator_moves_the_meter_and_dsp_limiter_holds_ceiling() {
+    let _g = crate::device::DEVICE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let Some(h) = start_or_skip(44100) else { return };
     let handle = h.engine.handle();
     // 输入 +12 dB 增益、0 dBFS 正弦、限幅阈值 -3 dBFS → 峰值应被压在 -3 dB 附近，不削波
@@ -173,6 +181,7 @@ fn tone_generator_moves_the_meter_and_dsp_limiter_holds_ceiling() {
 
 #[test]
 fn resampled_source_is_locked_to_output_rate() {
+    let _g = crate::device::DEVICE_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
     let Some(h) = start_or_skip(44100) else { return };
     let dir = std::env::temp_dir();
     let wav = dir.join("md_engine_e2e_48k.wav");
