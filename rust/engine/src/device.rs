@@ -201,6 +201,43 @@ where
     )
 }
 
+#[cfg(target_os = "windows")]
+std::thread_local! {
+    /// 流本体只存在于 md-audio-host 线程上（cpal 的 Stream 是 !Send，且 WASAPI 的 COM
+    /// 对象必须在创建它的线程上释放）
+    static HOST_STREAMS: std::cell::RefCell<std::collections::HashMap<u64, Stream>> =
+        std::cell::RefCell::new(std::collections::HashMap::new());
+}
+#[cfg(target_os = "windows")]
+static NEXT_STREAM_ID: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+
+/// 输出流句柄。macOS/Linux 直接持有 `cpal::Stream`；Windows 上流本体保存在
+/// md-audio-host 线程里，句柄只带一个 id，Drop 时回到宿主线程销毁。
+pub struct StreamHandle {
+    #[cfg(not(target_os = "windows"))]
+    stream: Option<Stream>,
+    #[cfg(target_os = "windows")]
+    id: u64,
+}
+
+impl Drop for StreamHandle {
+    fn drop(&mut self) {
+        #[cfg(not(target_os = "windows"))]
+        {
+            self.stream = None;
+        }
+        #[cfg(target_os = "windows")]
+        {
+            let id = self.id;
+            on_audio_host(move || {
+                HOST_STREAMS.with(|m| {
+                    m.borrow_mut().remove(&id);
+                });
+            });
+        }
+    }
+}
+
 /// 按请求打开输出流。`fill(&mut stereo_interleaved, frames)` 在音频线程里被调用，
 /// 必须填满 `frames * 2` 个 f32（L,R 交织）。
 pub fn build_output_stream<F, E>(
@@ -208,7 +245,7 @@ pub fn build_output_stream<F, E>(
     rt_ok: Arc<AtomicBool>,
     fill: F,
     on_error: E,
-) -> Result<(Stream, StreamMeta), String>
+) -> Result<(StreamHandle, StreamMeta), String>
 where
     F: FnMut(&mut [f32], usize) + Send + 'static,
     E: Fn(String) + Send + 'static,
@@ -216,11 +253,19 @@ where
     #[cfg(target_os = "windows")]
     {
         let req = req.clone();
-        on_audio_host(move || build_output_stream_impl(&req, rt_ok, fill, on_error))
+        let id = NEXT_STREAM_ID.fetch_add(1, Ordering::Relaxed);
+        on_audio_host(move || {
+            let (stream, meta) = build_output_stream_impl(&req, rt_ok, fill, on_error)?;
+            HOST_STREAMS.with(|m| {
+                m.borrow_mut().insert(id, stream);
+            });
+            Ok((StreamHandle { id }, meta))
+        })
     }
     #[cfg(not(target_os = "windows"))]
     {
-        build_output_stream_impl(req, rt_ok, fill, on_error)
+        let (stream, meta) = build_output_stream_impl(req, rt_ok, fill, on_error)?;
+        Ok((StreamHandle { stream: Some(stream) }, meta))
     }
 }
 

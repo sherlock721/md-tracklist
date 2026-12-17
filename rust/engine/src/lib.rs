@@ -261,7 +261,7 @@ struct Rt {
     shared: Arc<Shared>,
     base: Arc<Mutex<EngineStatus>>,
     on_event: Box<dyn Fn(EngineEvent) + Send>,
-    stream: Option<cpal::Stream>,
+    stream: Option<device::StreamHandle>,
     producer: Option<Producer<f32>>,
     marker_tx: Option<Producer<Marker>>,
     ev_rx: Option<Consumer<Ev>>,
