@@ -294,6 +294,69 @@ input,select{font:inherit;color:inherit}
 .btn[disabled]{opacity:.35;pointer-events:none}
 .btn .ic{width:13px;height:13px;display:block;fill:currentColor}
 
+/* ---------- 对录台 ---------- */
+.dub-mask{position:fixed;inset:0;z-index:95;background:var(--mask);display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+.dub-mask[hidden]{display:none}
+.dub-box{width:min(980px,100%);max-height:calc(100vh - 32px);overflow:auto;background:linear-gradient(180deg,var(--panel-a),var(--panel-b));border:1px solid var(--line-2);border-radius:14px;box-shadow:0 30px 80px -20px var(--shadow)}
+.dub-hd{display:flex;align-items:center;gap:10px;padding:11px 15px;border-bottom:1px solid var(--line);background:var(--head);position:sticky;top:0;z-index:2;border-radius:14px 14px 0 0}
+.dub-hd h2{margin:0;font-size:13px;color:var(--amber);letter-spacing:.6px}
+.dub-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px}
+.dub-sec{background:var(--panel-b);border:1px solid var(--line);border-radius:10px;padding:12px}
+.dub-sec.full{grid-column:1/-1}
+.dub-sec h3{margin:0 0 9px;font-size:11px;color:var(--txt-3);letter-spacing:.6px;text-transform:uppercase}
+.dub-sec h3:not(:first-child){margin-top:15px}
+.dub-row{display:flex;align-items:center;gap:7px;margin-bottom:8px}
+.dub-row>select{flex:1;min-width:0;height:28px;border-radius:7px;background:var(--field);border:1px solid var(--line);color:var(--txt-2);font-size:12px;padding:0 7px;outline:none}
+.dub-row>select:focus{border-color:var(--amber)}
+.dub-hint{font-size:10.5px;line-height:1.65;color:var(--txt-3);margin:6px 0 0}
+.dub-hint.warn{color:var(--warn)}
+.dub-hint.bad{color:var(--bad)}
+.dub-meter{height:13px;border-radius:4px;background:var(--field-deep);border:1px solid var(--line);overflow:hidden;position:relative;margin-bottom:4px}
+.dub-meter i{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,var(--ok) 0%,var(--ok) 66%,var(--warn) 84%,var(--bad) 98%);transition:width .07s linear}
+.dub-meter b{position:absolute;right:5px;top:0;font:10px/13px var(--mono);color:var(--txt)}
+.dub-meter-lbl{font:10px var(--mono);color:var(--txt-3);width:12px;flex:none}
+.dub-volrow{display:flex;align-items:center;gap:8px;margin-top:9px}
+.dub-volrow .vr{flex:1}
+.dub-db{font:11px var(--mono);color:var(--amber);min-width:52px;text-align:right}
+.dub-stage{font-size:14px;font-weight:700;color:var(--amber);margin:2px 0 10px;min-height:19px}
+.dub-now{font-size:12px;color:var(--txt-2);margin-bottom:9px;min-height:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dub-time{display:flex;justify-content:space-between;align-items:baseline;font:12px var(--mono);color:var(--txt-2);margin-bottom:6px}
+.dub-time b{font-size:19px;color:var(--txt)}
+.dub-time em{font-style:normal;color:var(--txt-3)}
+.dub-prog{height:8px;border-radius:5px;background:var(--track);overflow:hidden;margin-bottom:11px}
+.dub-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--amber),var(--warn));transition:width .25s}
+.dub-btns{display:flex;gap:7px;flex-wrap:wrap}
+.dub-steps{margin:0;padding-left:19px;font-size:11px;line-height:1.85;color:var(--txt-2)}
+.dub-steps b{color:var(--txt)}
+.dub-note{font-size:10.5px;line-height:1.6;color:var(--txt-3);margin:11px 0 0;padding-top:10px;border-top:1px solid var(--line)}
+.dub-box [hidden]{display:none!important}
+.dub-row>.dub-meter{flex:1;margin-bottom:0}
+.dub-lbl{font-size:11px;color:var(--txt-2);white-space:nowrap}
+#dubClockRow>select{flex:0 0 auto;min-width:74px}
+.dub-rms{display:flex;justify-content:space-between;font:10px var(--mono);color:var(--txt-3);margin:-2px 0 8px 19px}
+.dub-rms b{color:var(--txt-2);font-weight:400}
+.dsp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.dsp-col{min-width:0}
+.dsp-hd{font-size:11px;color:var(--txt-2);font-weight:700;letter-spacing:.4px;margin:0 0 8px;padding-bottom:5px;border-bottom:1px solid var(--line)}
+.dsp-ctl{display:flex;align-items:center;gap:7px;margin-bottom:7px;font-size:11px;color:var(--txt-2)}
+.dsp-ctl>label{width:62px;flex:none;color:var(--txt-3);white-space:nowrap}
+.dsp-ctl>.vr{flex:1;min-width:0}
+.dsp-ctl>b{font:11px var(--mono);color:var(--amber);min-width:56px;text-align:right;flex:none}
+.dsp-band{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:11px;color:var(--txt-2)}
+.dsp-chk{display:flex;align-items:center;gap:4px;width:68px;flex:none;color:var(--txt);white-space:nowrap}
+.dsp-band input[type=number],.dsp-num{width:50px;height:24px;border-radius:6px;background:var(--field);border:1px solid var(--line);color:var(--txt);font:11px var(--mono);padding:0 4px;outline:none}
+.dsp-band input[type=number]:focus,.dsp-num:focus{border-color:var(--amber)}
+.dsp-band .eq-gain{flex:1;min-width:0}
+.dsp-band .eq-gainv{font:10.5px var(--mono);color:var(--amber);width:48px;text-align:right;flex:none}
+.dub-unit{font-size:10px;color:var(--txt-3);flex:none}
+.dsp-inline{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dsp-sel{flex:1;min-width:0;height:26px;border-radius:6px;background:var(--field);border:1px solid var(--line);color:var(--txt-2);font-size:11.5px;padding:0 6px}
+.dsp-diag{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;font:11px var(--mono);color:var(--txt-2)}
+.dsp-diag em{font-style:normal;color:var(--txt-3);font-family:inherit;margin-right:4px}
+.dsp-diag b{color:var(--txt)}
+.dsp-diag b.bad{color:var(--bad)}
+@media(max-width:820px){.dsp-grid{grid-template-columns:1fr}}
+
 /* ---------- 曲库 ---------- */
 .toolbar{
   display:flex;gap:6px;padding:8px 10px;border-bottom:1px solid var(--line);
@@ -697,7 +760,8 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
       </div>
 
       <div class="alb-acts">
-        <button class="btn primary" id="btnPack" data-i18n="alb.pack" data-i18n-title="alb.pack.title" title="按专辑顺序把曲目复制到以专辑名命名的文件夹">打包到文件夹</button>
+        <button class="btn primary" id="btnDub" data-i18n="alb.dub" data-i18n-title="alb.dub.title" title="打开对录台：选择光纤输出、调整电平、按专辑顺序实时对录到 MD">对录台</button>
+        <button class="btn" id="btnPack" data-i18n="alb.pack" data-i18n-title="alb.pack.title" title="按专辑顺序把曲目复制到以专辑名命名的文件夹">打包到文件夹</button>
         <button class="btn" id="btnFillIn" data-i18n="alb.fill">智能补满</button>
         <button class="btn" id="btnExportTxt" data-i18n="alb.exportTxt">导出清单</button>
         <button class="btn" id="btnExportCsv" data-i18n="alb.exportCsv">导出 CSV</button>
@@ -747,6 +811,146 @@ input[type=range].vr:hover::-webkit-slider-thumb{background:var(--amber)}
       </div>
     </div>
   </footer>
+</div>
+
+<!-- 对录台 -->
+<div class="dub-mask" id="dubMask" hidden>
+  <div class="dub-box" role="dialog" aria-modal="true" aria-labelledby="dubTitle">
+    <div class="dub-hd">
+      <h2 id="dubTitle" data-i18n="dub.title">对录台 · 光纤 → MD</h2>
+      <span class="badge" id="dubDevBadge">SP · 44.1 kHz</span>
+      <div class="spacer"></div>
+      <span class="badge" id="dubClock" title="对录已用时间">00:00</span>
+      <button class="btn ghost" id="dubClose" data-i18n="dub.close">关闭</button>
+    </div>
+    <div class="dub-grid">
+      <!-- 左：输出与电平 -->
+      <section class="dub-sec">
+        <h3 data-i18n="dub.out.h">① 输出设备（光纤声卡）</h3>
+        <div class="dub-row">
+          <select id="dubOut" title="音频输出设备"><option value="">（系统默认）</option></select>
+          <button class="btn" id="dubRefresh" data-i18n="dub.refresh">刷新</button>
+        </div>
+        <div class="dub-row eng-only" id="dubClockRow" hidden>
+          <label class="dub-lbl" data-i18n="dub.rate.label">采样率</label>
+          <select id="dubRate" title="输出采样率"></select>
+          <label class="dub-lbl" data-i18n="dub.buf.label">缓冲</label>
+          <select id="dubBuf" title="缓冲帧数"></select>
+          <button class="btn" id="dubEngApply" data-i18n="dub.apply">应用</button>
+        </div>
+        <p class="dub-hint" id="dubEngStat" hidden></p>
+        <p class="dub-hint" id="dubOutHint" data-i18n="dub.out.hint">网页无法枚举输出设备时，请在系统声音设置里把默认输出改为光纤声卡。桌面版可在此直接选择。</p>
+
+        <h3 data-i18n="dub.meter.h">② 输出电平 / 峰值表</h3>
+        <div class="dub-row"><span class="dub-meter-lbl">L</span><div class="dub-meter"><i id="dubMeterL"></i><b id="dubPeakL">-∞</b></div></div>
+        <div class="dub-row"><span class="dub-meter-lbl">R</span><div class="dub-meter"><i id="dubMeterR"></i><b id="dubPeakR">-∞</b></div></div>
+        <div class="dub-rms" id="dubRmsRow" hidden><span>RMS L <b id="dubRmsL">-∞</b></span><span>RMS R <b id="dubRmsR">-∞</b></span></div>
+        <div class="dub-volrow">
+          <input class="vr" id="dubVol" type="range" min="0" max="1" step="0.01" value="0.8" title="输出电平">
+          <span class="dub-db" id="dubDb">-1.9 dB</span>
+        </div>
+        <p class="dub-hint" id="dubVolHint" data-i18n="dub.vol.hint">数字光纤输出建议保持 0 dB 满刻度，电平峰值交给 MD 机上的 REC LEVEL 调整（目标 -6～0 dB，不要让 OVER 亮）。此滑块用于母带电平偏低的曲目。</p>
+
+        <h3 data-i18n="dub.gap.h">③ 曲目间隔（自动分曲）</h3>
+        <div class="dub-row">
+          <label style="font-size:11px;color:var(--txt-2);white-space:nowrap" data-i18n="dub.gap.label">静音间隔</label>
+          <input id="dubGap" type="number" min="0" max="10" step="0.5" value="2" style="width:62px;height:27px;border-radius:7px;background:var(--field);border:1px solid var(--line);padding:0 6px;font:12px var(--mono)">
+          <span style="font-size:11px;color:var(--txt-3)" data-i18n="dub.gap.unit">秒 / 曲</span>
+          <button class="btn ghost" id="dubGapReset" data-i18n="dub.gap.reset">用每曲开销</button>
+        </div>
+        <p class="dub-hint" data-i18n="dub.gap.hint">MD 靠检测静音自动打曲目记号。间隔太短会并曲，太长浪费碟片时间。此处的静音已计入容量核算的「每曲开销」。</p>
+      </section>
+
+      <!-- 右：对录会话 -->
+      <section class="dub-sec">
+        <h3 data-i18n="dub.run.h">④ 对录控制</h3>
+        <div class="dub-stage" id="dubStage" data-i18n="dub.stage.idle">就绪 · 尚未开始</div>
+        <div class="dub-now" id="dubNow">—</div>
+        <div class="dub-time">
+          <span><b id="dubElapsed">0:00</b> <em data-i18n="dub.elapsed">已对录</em></span>
+          <span><em data-i18n="dub.budget">碟内可用</em> <b id="dubBudget">73:30</b></span>
+        </div>
+        <div class="dub-prog"><i id="dubProgFill"></i></div>
+        <div class="dub-btns">
+          <button class="btn primary" id="dubStart" data-i18n="dub.start">开始对录</button>
+          <button class="btn" id="dubPause" data-i18n="dub.pause" disabled>暂停</button>
+          <button class="btn ghost danger" id="dubStop" data-i18n="dub.stop" disabled>停止</button>
+        </div>
+        <p class="dub-note" id="dubNote" data-i18n="dub.note">「开始对录」后先播放 3 秒引导音，你在这 3 秒内按下 MD 机的 REC → PLAY 开始录音；软件随后按顺序播放整张专辑，曲目之间留静音供机器分曲。</p>
+      </section>
+
+      <!-- 调音台：仅 Rust 引擎模式显示 -->
+      <section class="dub-sec full eng-only" id="dubDspSec" hidden>
+        <h3 data-i18n="dsp.h">⑤ 调音台 · DSP（Rust 音频引擎）</h3>
+        <div class="dsp-grid">
+          <div class="dsp-col">
+            <div class="dsp-hd" data-i18n="dsp.gain">增益分级</div>
+            <div class="dsp-ctl"><label data-i18n="dsp.in">输入增益</label><input class="vr" id="dspIn" type="range" min="-24" max="12" step="0.5" value="0"><b id="dspInV">0.0 dB</b></div>
+            <div class="dsp-ctl"><label data-i18n="dsp.out">输出增益</label><input class="vr" id="dspOut" type="range" min="-24" max="12" step="0.5" value="0"><b id="dspOutV">0.0 dB</b></div>
+            <div class="dsp-ctl"><label data-i18n="dsp.bal">平衡 L↔R</label><input class="vr" id="dspBal" type="range" min="-1" max="1" step="0.05" value="0"><b id="dspBalV">居中</b></div>
+            <div class="dsp-ctl"><label data-i18n="dsp.lim">限幅器</label><input type="checkbox" id="dspLim" checked><span class="dsp-inline"><label data-i18n="dsp.thr" style="width:auto">阈值</label><input id="dspThr" type="number" min="-24" max="0" step="0.1" value="-0.3" class="dsp-num"><label data-i18n="dsp.rel" style="width:auto">释放</label><input id="dspRel" type="number" min="5" max="2000" step="10" value="120" class="dsp-num"><span class="dub-unit">ms</span></span></div>
+            <button class="btn ghost" id="dspReset" data-i18n="dsp.reset">重置调音</button>
+          </div>
+          <div class="dsp-col">
+            <div class="dsp-hd" data-i18n="dsp.eq">三段参量 EQ</div>
+            <div class="dsp-band" data-band="0">
+              <label class="dsp-chk"><input type="checkbox" class="eq-on" checked><span data-i18n="dsp.band.low">低架</span></label>
+              <input class="eq-freq" type="number" min="20" max="20000" step="10" value="120" title="Hz"><span class="dub-unit">Hz</span>
+              <input class="eq-gain" type="range" min="-12" max="12" step="0.5" value="0"><b class="eq-gainv">0.0 dB</b>
+            </div>
+            <div class="dsp-band" data-band="1">
+              <label class="dsp-chk"><input type="checkbox" class="eq-on" checked><span data-i18n="dsp.band.mid">峰值</span></label>
+              <input class="eq-freq" type="number" min="20" max="20000" step="10" value="1000" title="Hz"><span class="dub-unit">Hz</span>
+              <input class="eq-q" type="number" min="0.2" max="10" step="0.1" value="1" title="Q"><span class="dub-unit">Q</span>
+              <input class="eq-gain" type="range" min="-12" max="12" step="0.5" value="0"><b class="eq-gainv">0.0 dB</b>
+            </div>
+            <div class="dsp-band" data-band="2">
+              <label class="dsp-chk"><input type="checkbox" class="eq-on" checked><span data-i18n="dsp.band.high">高架</span></label>
+              <input class="eq-freq" type="number" min="20" max="20000" step="10" value="8000" title="Hz"><span class="dub-unit">Hz</span>
+              <input class="eq-gain" type="range" min="-12" max="12" step="0.5" value="0"><b class="eq-gainv">0.0 dB</b>
+            </div>
+            <p class="dub-hint" data-i18n="dsp.eq.hint">EQ 在 Rust 引擎里按输出采样率逐样本运算。忠实对录请保持 0 dB 平直；只在母带本身有缺陷时用它修正。</p>
+          </div>
+          <div class="dsp-col">
+            <div class="dsp-hd" data-i18n="dsp.tone">测试音 / 校准</div>
+            <div class="dsp-ctl"><label data-i18n="dsp.tone.src">信号源</label>
+              <select id="toneKind" class="dsp-sel">
+                <option value="sine" data-i18n="dsp.tone.sine1k">1 kHz 正弦</option>
+                <option value="sine440" data-i18n="dsp.tone.sine440">440 Hz 正弦</option>
+                <option value="sine100" data-i18n="dsp.tone.sine100">100 Hz 正弦</option>
+                <option value="pink" data-i18n="dsp.tone.pink">粉红噪声</option>
+                <option value="white" data-i18n="dsp.tone.white">白噪声</option>
+              </select>
+            </div>
+            <div class="dsp-ctl"><label data-i18n="dsp.tone.lvl">电平</label><input class="vr" id="toneLvl" type="range" min="-40" max="0" step="0.5" value="-20"><b id="toneLvlV">-20.0 dBFS</b></div>
+            <div class="dsp-ctl"><button class="btn" id="toneBtn" data-i18n="dsp.tone.start">播放测试音</button></div>
+            <p class="dub-hint" style="margin:-2px 0 10px" data-i18n="dsp.tone.hint">用 MD 机的 REC LEVEL 把峰值调到 -6～0 dB，OVER 灯不亮</p>
+            <div class="dsp-hd" data-i18n="dsp.diag">引擎诊断</div>
+            <div class="dsp-diag">
+              <span><em data-i18n="dsp.diag.clip">削波</em><b id="engClip">0</b></span>
+              <span><em data-i18n="dsp.diag.gr">限幅</em><b id="engGr">0.0</b> dB</span>
+              <span><em data-i18n="dsp.diag.xrun">欠载</em><b id="engXrun">0</b></span>
+              <span><em data-i18n="dsp.diag.buf">缓冲</em><b id="engBuf">0</b> ms</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 底：步骤清单 -->
+      <section class="dub-sec full">
+        <h3 data-i18n="dub.check.h">⑥ 对录前检查清单</h3>
+        <ol class="dub-steps">
+          <li data-i18n="dub.check.1"><b>光纤线</b>：声卡 TOSLINK OUT → MD-105 的 DIGITAL IN 1 或 2。</li>
+          <li data-i18n="dub.check.2"><b>采样率</b>：初代 MD-105 无 SRC，PC 光纤输出必须是 <b>44.1 kHz / 16-bit PCM</b>；48 kHz 会显示 D. In Unlock。Rust 版在上方直接选 44.1 kHz 由引擎向声卡申请并锁定时钟；网页版需在系统声音设置里固定。</li>
+          <li data-i18n="dub.check.3"><b>输入选择</b>：MD 机按 INPUT 切到对应的数字输入；按 REC 让机器进入录音待机。</li>
+          <li data-i18n="dub.check.4"><b>录音电平</b>：数字输入下用 MD 机的 REC LEVEL 调整（X/TX 机型可在 Rec Level? 菜单调），让最大信号落在 -6～0 dB，OVER 灯不要亮。</li>
+          <li data-i18n="dub.check.5"><b>SCMS</b>：数字输入受拷贝代次限制，从 PC 数字输出属于可拷贝源，只能做一代数字拷贝。</li>
+          <li data-i18n="dub.check.6"><b>碟片</b>：SP 模式按时间计，60 / 74 / 80 分钟碟；请先确认上面的曲目总长在容量内。</li>
+        </ol>
+        <p class="dub-hint warn" data-i18n="dub.check.warn">注意：光纤是单向数字音频流，软件无法遥控 MD 机的录音键，也无法写入曲目名。REC 和 STOP 需要在机器上手动操作；曲目名请用 MD 机的编辑功能或 NetMD/Hi-MD 工具。</p>
+      </section>
+    </div>
+  </div>
 </div>
 
 <!-- 隐藏文件输入 -->
@@ -835,8 +1039,71 @@ const UI_EN = {
   'cap.overhead': 'Per-track overhead',
   'cap.unit': 'sec',
   'alb.fill': 'Auto-fill',
+  'alb.dub': 'Dubbing desk',
+  'alb.dub.title': 'Open the dubbing desk: pick the optical output, set the level, record the album to MD in real time',
   'alb.pack': 'Pack to folder',
   'alb.pack.title': 'Copy the tracks, in album order, into a folder named after the album',
+  'dub.title': 'Dubbing desk · Optical → MD',
+  'dub.close': 'Close',
+  'dub.out.h': '① Output device (optical sound card)',
+  'dub.refresh': 'Refresh',
+  'dub.out.hint': 'If the page cannot enumerate output devices, set the system default output to the optical sound card. The desktop app can pick it right here.',
+  'dub.meter.h': '② Output level / peak meter',
+  'dub.vol.hint': 'For digital optical output keep 0 dB full scale and set the peak with the MD deck REC LEVEL (aim -6 to 0 dB, never light OVER). This slider is for quiet masters.',
+  'dub.gap.h': '③ Track gap (auto track marking)',
+  'dub.gap.label': 'Silence',
+  'dub.gap.unit': 'sec / track',
+  'dub.gap.reset': 'Use overhead',
+  'dub.gap.hint': 'MD marks tracks by detecting silence. Too short merges tracks, too long wastes disc time. This silence is already counted in the per-track overhead.',
+  'dub.run.h': '④ Dubbing session',
+  'dub.stage.idle': 'Ready · not started',
+  'dub.elapsed': 'recorded',
+  'dub.budget': 'Disc left',
+  'dub.start': 'Start dubbing',
+  'dub.pause': 'Pause',
+  'dub.stop': 'Stop',
+  'dub.note': 'After Start, a 3-second lead-in plays — press REC → PLAY on the MD deck during those 3 seconds. The app then plays the whole album in order with silence between tracks for marking.',
+  'dub.rate.label': 'Sample rate',
+  'dub.buf.label': 'Buffer',
+  'dub.apply': 'Apply',
+  'dsp.h': '⑤ Tone console · DSP (Rust audio engine)',
+  'dsp.gain': 'Gain staging',
+  'dsp.in': 'Input gain',
+  'dsp.out': 'Output gain',
+  'dsp.bal': 'Balance L↔R',
+  'dsp.lim': 'Limiter',
+  'dsp.thr': 'Threshold',
+  'dsp.rel': 'Release',
+  'dsp.reset': 'Reset tone',
+  'dsp.eq': '3-band parametric EQ',
+  'dsp.band.low': 'Low shelf',
+  'dsp.band.mid': 'Peak',
+  'dsp.band.high': 'High shelf',
+  'dsp.eq.hint': 'EQ runs per-sample in the Rust engine at the output sample rate. Leave it flat (0 dB) for faithful dubbing; use it only to fix problem masters.',
+  'dsp.tone': 'Test tone / calibration',
+  'dsp.tone.src': 'Source',
+  'dsp.tone.lvl': 'Level',
+  'dsp.tone.start': 'Play test tone',
+  'dsp.tone.stop': 'Stop test tone',
+  'dsp.tone.hint': 'Set the deck REC LEVEL so peaks land at -6 to 0 dB and OVER never lights',
+  'dsp.diag': 'Engine diagnostics',
+  'dsp.diag.clip': 'Clips',
+  'dsp.diag.gr': 'Limiter',
+  'dsp.diag.xrun': 'Underruns',
+  'dsp.diag.buf': 'Buffer',
+  'dsp.tone.sine1k': '1 kHz sine',
+  'dsp.tone.sine440': '440 Hz sine',
+  'dsp.tone.sine100': '100 Hz sine',
+  'dsp.tone.pink': 'Pink noise',
+  'dsp.tone.white': 'White noise',
+  'dub.check.h': '⑥ Pre-flight checklist',
+  'dub.check.1': '<b>Optical cable</b>: sound card TOSLINK OUT → MD-105 DIGITAL IN 1 or 2.',
+  'dub.check.2': '<b>Sample rate</b>: the first MD-105 has no SRC — PC optical output must be <b>44.1 kHz / 16-bit PCM</b>; 48 kHz shows D. In Unlock. Lock this in the OS sound settings.',
+  'dub.check.3': '<b>Input</b>: press INPUT on the deck to select the matching digital input, then REC to enter record standby.',
+  'dub.check.4': '<b>Record level</b>: with digital input, adjust the deck REC LEVEL (X/TX: Rec Level? menu) so peaks land at -6 to 0 dB and OVER never lights.',
+  'dub.check.5': '<b>SCMS</b>: digital input is copy-protected; a PC digital out is a copyable source, so one digital generation is allowed.',
+  'dub.check.6': '<b>Disc</b>: SP mode is measured in time — 60 / 74 / 80 min discs. Check the album total fits the capacity above.',
+  'dub.check.warn': 'Note: optical is a one-way digital audio stream — the app cannot remotely press the deck REC/STOP keys or write track names. Do that on the machine, or use a NetMD/Hi-MD tool for titles.',
   'alb.exportTxt': 'Export list',
   'alb.exportCsv': 'Export CSV',
   'alb.clear': 'Clear',
@@ -1457,7 +1724,11 @@ function syncPlayIcon() {
     : '<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>';
 }
 
-audio.addEventListener('play', () => { isPlaying = true; syncPlayIcon(); });
+audio.addEventListener('play', () => {
+  isPlaying = true; syncPlayIcon();
+  // captureStream 在真正播放后才有音轨，此时再建电平表
+  if (!anL) setTimeout(dubEnsureMeter, 60);
+});
 audio.addEventListener('pause', () => { isPlaying = false; syncPlayIcon(); });
 audio.addEventListener('timeupdate', () => {
   const d = isFinite(audio.duration) ? audio.duration : 0;
@@ -1465,7 +1736,11 @@ audio.addEventListener('timeupdate', () => {
   $('#tDur').textContent = fmt(d);
   $('#seekFill').style.width = d ? (audio.currentTime / d * 100) + '%' : '0%';
 });
+/* 对录会话（在播放器模块中定义，见下方「对录台」）*/
+let dub = null;
+
 audio.addEventListener('ended', () => {
+  if (dub && dub.active) { dubOnEnded(); return; }
   const t = trackById(nowId);
   const mode = state.settings.loop;
   if (mode === 'one') { audio.currentTime = 0; audio.play(); return; }
@@ -2088,6 +2363,15 @@ albList.addEventListener('drop', e => {
   }
   dragPayload = null;
 });
+
+/* 供 Tauri 桥调用：按路径读成 File 后的导入入口（与网页版同一套逻辑） */
+window.__mdImportFiles = importFiles;
+window.__mdImportToAlbum = async files => {
+  const before = new Set(state.tracks.map(t => t.id));
+  await importFiles(files);
+  const added = state.tracks.filter(t => !before.has(t.id));
+  added.forEach(t => addToAlbum(t.id));
+};
 
 /* 从系统拖文件进来 */
 document.addEventListener('dragover', e => { e.preventDefault(); });
@@ -2860,6 +3144,696 @@ async function packToZip(a, ids, folderName) {
     panel.done(pick('打包失败：', 'Packing failed: ') + (err && err.message ? err.message : err), false);
   }
 }
+
+/* ============================================================
+   对录台：光纤输出选择 / 电平表 / 曲目间隔 / 实时对录会话
+   注意：光纤是单向数字音频流，软件只能控制「播放」，
+         MD 机上的 REC / STOP 必须手动按键，曲目名也需机器端或 NetMD 写入。
+   ============================================================ */
+const SILENT_WAV = (() => {
+  // 1 秒 44.1kHz / 16bit / 单声道静音 WAV，用于曲间分曲与引导倒计时
+  const n = 44100, bytes = n * 2, buf = new ArrayBuffer(44 + bytes), v = new DataView(buf);
+  const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+  str(0, 'RIFF'); v.setUint32(4, 36 + bytes, true); str(8, 'WAVE'); str(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true);
+  v.setUint16(34, 16, true); str(36, 'data'); v.setUint32(40, bytes, true);
+  return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+})();
+
+const dubDefaults = () => ({
+  active: false, phase: 'idle',   // idle | lead | gap | play | done
+  engine: false,                  // true = 由 Rust 引擎按样本执行
+  ids: [], idx: 0,
+  elapsed: 0, base: 0, segStart: 0,
+  gapSec: Math.max(0.5, Number(state.settings.trackOverheadSec) || 1),
+  budget: 0, timer: null, tick: null
+});
+
+/** 碟内可用秒数（与容量核算同一套口径：碟长 - 安全余量） */
+function dubBudgetSec() {
+  return Math.max(0, (Number(state.settings.disc) || 74) * 60 - (Number(state.settings.marginSec) || 0));
+}
+
+function dubSetStage(zh, en) { $('#dubStage').textContent = pick(zh, en); }
+
+function dubRender() {
+  const d = dub || dubDefaults();
+  const playing = d.active && d.phase === 'play';
+  $('#dubStart').disabled = d.active;
+  $('#dubPause').disabled = !playing;
+  $('#dubPause').textContent = pick('暂停', 'Pause');
+  $('#dubStop').disabled = !d.active;
+  $('#dubElapsed').textContent = fmt(d.elapsed);
+  $('#dubBudget').textContent = fmt(dubBudgetSec());
+  $('#dubClock').textContent = fmt(d.elapsed);
+  const denom = d.budget || dubBudgetSec();
+  $('#dubProgFill').style.width = (denom ? Math.min(100, d.elapsed / denom * 100) : 0) + '%';
+  const t = trackById(d.ids[d.idx]);
+  $('#dubNow').textContent = t
+    ? `${d.idx + 1} / ${d.ids.length} · ${t.title}` + (d.phase === 'gap' ? pick('  ·  静音分曲中', '  ·  marking track') : '')
+    : '—';
+}
+
+/** 开始一段静音播放，onEnd 后接着干什么由 phase 决定 */
+function dubPlaySilence(sec) {
+  audio.src = SILENT_WAV;
+  audio.loop = true;
+  return audio.play().catch(() => {});
+}
+
+/** 播放专辑中的第 i 首 */
+async function dubPlayAt(i) {
+  const d = dub;
+  if (!d || !d.active) return;
+  if (i >= d.ids.length) { dubFinish(); return; }
+  const id = d.ids[i];
+  const f = await ensureFile(id);
+  if (!f) { toast(pick('有曲目文件未挂载，已停止对录', 'A track is not mounted — dubbing stopped')); dubFinish(); return; }
+  if (d.curUrl) { try { URL.revokeObjectURL(d.curUrl); } catch (e) {} }
+  d.curUrl = URL.createObjectURL(f);
+  audio.loop = false;
+  audio.src = d.curUrl;
+  audio.volume = state.settings.volume;
+  audio.play().catch(() => toast(pick('播放失败，已停止对录', 'Playback failed — dubbing stopped')));
+  d.idx = i; d.phase = 'play';
+  setNow(id);
+  dubSetStage('正在对录 · 请在 MD 机上确认录音电平', 'Recording · check the deck level');
+  dubRender();
+}
+
+function dubOnEnded() {
+  const d = dub;
+  if (!d || !d.active || d.phase !== 'play') return;
+  if (d.idx + 1 >= d.ids.length) { dubFinish(); return; }
+  d.idx += 1;
+  d.phase = 'gap';
+  dubSetStage('静音间隔 · MD 机在此打曲目记号', 'Silence gap · the deck marks the track here');
+  dubRender();
+  dubPlaySilence(d.gapSec);
+  // 静音是循环的，不会触发 ended：用定时器推进
+  clearTimeout(d.timer);
+  d.timer = setTimeout(() => { if (dub && dub.active && dub.phase === 'gap') dubPlayAt(d.idx); }, d.gapSec * 1000);
+}
+
+function dubStart() {
+  const a = curAlbum();
+  if (!a || !a.trackIds.length) {
+    toast(pick('专辑还是空的，先拖几首曲目进去', 'The album is empty — add some tracks first')); return;
+  }
+  const ids = a.trackIds.filter(id => !!trackById(id));
+  if (!ids.length) return;
+  if (engOn()) { dubStartEngine(ids); return; }
+  dub = Object.assign(dubDefaults(), {
+    active: true, phase: 'lead', ids,
+    gapSec: Math.max(0, Number($('#dubGap').value) || 0),
+    budget: dubBudgetSec(), base: 0, elapsed: 0, segStart: Date.now()
+  });
+  dub.timer = null;
+  dubSetStage('引导中 · 现在按下 MD 机的 REC', 'Lead-in · press REC on the deck NOW');
+  dubRender();
+  dubPlaySilence(3);
+  clearTimeout(dub.timer);
+  dub.timer = setTimeout(() => { if (dub && dub.active && dub.phase === 'lead') dubPlayAt(0); }, 3000);
+  dub.tick = setInterval(() => {
+    if (!dub || !dub.active) return;
+    dub.elapsed = dub.base + (Date.now() - dub.segStart) / 1000;
+    $('#dubElapsed').textContent = fmt(dub.elapsed);
+    $('#dubClock').textContent = fmt(dub.elapsed);
+    const denom = dub.budget || dubBudgetSec();
+    $('#dubProgFill').style.width = (denom ? Math.min(100, dub.elapsed / denom * 100) : 0) + '%';
+    if (dub.budget && dub.elapsed >= dub.budget) {
+      toast(pick('已到碟片安全余量，自动停止对录', 'Reached the disc safety margin — dubbing stopped'));
+      dubFinish();
+    }
+  }, 250);
+}
+
+function dubPause() {
+  if (!dub || !dub.active || dub.phase !== 'play') return;
+  if (dub.engine) {
+    if (ENG) ENG.pause().catch(() => {});
+    dub.phase = 'paused';
+    $('#dubPause').textContent = pick('继续', 'Resume');
+    $('#dubPause').disabled = false;
+    dubSetStage(pick('已暂停 · 恢复后按 MD 机的 PAUSE', 'Paused · press PAUSE on the deck to resume'));
+    return;
+  }
+  audio.pause();
+  dub.base += (Date.now() - dub.segStart) / 1000;
+  dub.phase = 'paused';
+  $('#dubPause').textContent = pick('继续', 'Resume');
+  $('#dubPause').disabled = false;
+  dubSetStage('已暂停 · 恢复后按 MD 机的 PAUSE', 'Paused · press PAUSE on the deck to resume');
+  dub.tick && clearInterval(dub.tick);
+  dub.tick = null;
+}
+
+function dubResume() {
+  if (!dub || dub.phase !== 'paused') return;
+  if (dub.engine) {
+    if (ENG) ENG.resume().catch(() => {});
+    dub.phase = 'play';
+    $('#dubPause').textContent = pick('暂停', 'Pause');
+    $('#dubPause').disabled = false;
+    dubSetStage(pick('正在对录 · 继续', 'Recording · resumed'));
+    return;
+  }
+  dub.segStart = Date.now();
+  dub.phase = 'play';
+  $('#dubPause').textContent = pick('暂停', 'Pause');
+  dubSetStage('正在对录 · 继续', 'Recording · resumed');
+  audio.play().catch(() => {});
+  dub.tick = setInterval(() => {
+    if (!dub || !dub.active) return;
+    dub.elapsed = dub.base + (Date.now() - dub.segStart) / 1000;
+    $('#dubElapsed').textContent = fmt(dub.elapsed);
+    $('#dubClock').textContent = fmt(dub.elapsed);
+  }, 250);
+}
+
+function dubFinish() {
+  if (!dub) return;
+  dub.tick && clearInterval(dub.tick);
+  dub.tick = null;
+  if (dub.engine && ENG) ENG.stop().catch(() => {});
+  if (dub.curUrl) { try { URL.revokeObjectURL(dub.curUrl); } catch (e) {} }
+  audio.pause();
+  audio.loop = false;
+  audio.removeAttribute('src');
+  audio.load();
+  dub.active = false;
+  dub.phase = 'done';
+  dubSetStage('对录结束 · 请在 MD 机上按 STOP 写入 TOC', 'Finished · press STOP on the deck to write the TOC');
+  dubRender();
+  if (typeof engRenderControls === 'function') engRenderControls();
+}
+
+/* ============================================================
+   对录台 · Rust 引擎模式（Tauri 桌面版）
+   window.mdNative.engine 存在时：输出设备 / 采样率 / 缓冲 / 调音 DSP /
+   测试音 / 电平表 / 对录序列全部由 md-engine（Rust + CoreAudio 直连）执行；
+   网页版与 Electron 版没有引擎，回退到 <audio> + Web Audio 分析。
+   ============================================================ */
+const ENG = (window.mdNative && window.mdNative.engine) || null;
+const engOn = () => !!ENG;
+const eng = { ready: false, opening: false, status: null, devices: [], toneOn: false, poll: null };
+
+function dspDefault() {
+  return {
+    inputGainDb: 0, outputGainDb: 0, balance: 0,
+    bands: [
+      { enabled: true, kind: 'lowshelf', freq: 120, gainDb: 0, q: 0.707 },
+      { enabled: true, kind: 'peak', freq: 1000, gainDb: 0, q: 1 },
+      { enabled: true, kind: 'highshelf', freq: 8000, gainDb: 0, q: 0.707 }
+    ],
+    limiter: true, limiterThresholdDb: -0.3, limiterReleaseMs: 120
+  };
+}
+function dspSaved() {
+  const s = state.settings.dsp;
+  const d = dspDefault();
+  if (!s || typeof s !== 'object') return d;
+  d.inputGainDb = Number(s.inputGainDb) || 0;
+  d.outputGainDb = Number(s.outputGainDb) || 0;
+  d.balance = Number(s.balance) || 0;
+  d.limiter = s.limiter !== false;
+  d.limiterThresholdDb = isFinite(s.limiterThresholdDb) ? Number(s.limiterThresholdDb) : -0.3;
+  d.limiterReleaseMs = Number(s.limiterReleaseMs) || 120;
+  if (Array.isArray(s.bands)) d.bands.forEach((b, i) => {
+    const x = s.bands[i]; if (!x) return;
+    b.enabled = x.enabled !== false;
+    b.freq = Number(x.freq) || b.freq;
+    b.gainDb = Number(x.gainDb) || 0;
+    b.q = Number(x.q) || b.q;
+  });
+  return d;
+}
+const fmtDb = v => (v == null || !isFinite(v) || v <= -119) ? '-∞' : (v > 0 ? '+' : '') + Number(v).toFixed(1);
+const fmtBal = b => Math.abs(b) < 0.01 ? pick('居中', 'Center') : (b < 0 ? 'L ' + Math.round(-b * 100) + '%' : 'R ' + Math.round(b * 100) + '%');
+const fmtKhz = r => (r / 1000).toFixed(1).replace(/\.0$/, '') + ' kHz';
+
+/** 把 DSP 参数写进界面控件 */
+function dspToUi(d) {
+  $('#dspIn').value = d.inputGainDb; $('#dspOut').value = d.outputGainDb; $('#dspBal').value = d.balance;
+  $('#dspLim').checked = d.limiter; $('#dspThr').value = d.limiterThresholdDb; $('#dspRel').value = d.limiterReleaseMs;
+  $('#dspInV').textContent = fmtDb(d.inputGainDb) + ' dB';
+  $('#dspOutV').textContent = fmtDb(d.outputGainDb) + ' dB';
+  $('#dspBalV').textContent = fmtBal(d.balance);
+  document.querySelectorAll('.dsp-band').forEach((el, i) => {
+    const b = d.bands[i];
+    el.querySelector('.eq-on').checked = b.enabled;
+    el.querySelector('.eq-freq').value = b.freq;
+    el.querySelector('.eq-gain').value = b.gainDb;
+    el.querySelector('.eq-gainv').textContent = fmtDb(b.gainDb) + ' dB';
+    const q = el.querySelector('.eq-q'); if (q) q.value = b.q;
+  });
+}
+
+/** 从界面读 DSP 参数 */
+function dspFromUi() {
+  const d = dspDefault();
+  d.inputGainDb = Number($('#dspIn').value) || 0;
+  d.outputGainDb = Number($('#dspOut').value) || 0;
+  d.balance = Number($('#dspBal').value) || 0;
+  d.limiter = $('#dspLim').checked;
+  d.limiterThresholdDb = Math.max(-24, Math.min(0, Number($('#dspThr').value) || 0));
+  d.limiterReleaseMs = Math.max(5, Math.min(2000, Number($('#dspRel').value) || 120));
+  document.querySelectorAll('.dsp-band').forEach((el, i) => {
+    const b = d.bands[i];
+    b.enabled = el.querySelector('.eq-on').checked;
+    b.freq = Math.max(20, Math.min(20000, Number(el.querySelector('.eq-freq').value) || b.freq));
+    b.gainDb = Number(el.querySelector('.eq-gain').value) || 0;
+    const q = el.querySelector('.eq-q'); if (q) b.q = Math.max(0.2, Math.min(10, Number(q.value) || 1));
+  });
+  return d;
+}
+
+let dspPushTimer = null;
+/** 控件变化 → 回显 + 持久化 + 推给引擎（30 ms 防抖，拖动滑块不会刷爆 IPC） */
+function dspPush() {
+  const d = dspFromUi();
+  $('#dspInV').textContent = fmtDb(d.inputGainDb) + ' dB';
+  $('#dspOutV').textContent = fmtDb(d.outputGainDb) + ' dB';
+  $('#dspBalV').textContent = fmtBal(d.balance);
+  document.querySelectorAll('.dsp-band').forEach((el, i) => { el.querySelector('.eq-gainv').textContent = fmtDb(d.bands[i].gainDb) + ' dB'; });
+  state.settings.dsp = d; saveState();
+  if (!engOn() || !eng.ready) return;
+  clearTimeout(dspPushTimer);
+  dspPushTimer = setTimeout(() => { if (ENG) ENG.setDsp(d).catch(() => {}); }, 30);
+}
+
+function engSetStatus(st) {
+  if (st) eng.status = st;
+  const cur = eng.status;
+  eng.ready = !!(cur && !cur.error && cur.sampleRate);
+  const stat = $('#dubEngStat');
+  if (!stat) return;
+  stat.hidden = !engOn();
+  if (!engOn()) return;
+  if (!cur) { stat.textContent = pick('引擎未连接', 'Engine not connected'); stat.className = 'dub-hint'; return; }
+  if (cur.error) { stat.textContent = pick('引擎错误：', 'Engine error: ') + cur.error; stat.className = 'dub-hint bad'; return; }
+  stat.className = 'dub-hint';
+  stat.textContent = pick(
+    `Rust 引擎：${cur.device || '默认输出'} · ${fmtKhz(cur.sampleRate)} · ${cur.channels} 声道 ${cur.sampleFormat} · ${cur.bufferFixed ? '固定' : '默认'}缓冲 ${cur.bufferFrames} 帧（${(cur.latencyMs || 0).toFixed(1)} ms）· 环缓 ${Math.round(cur.ringMs || 0)} ms · 实时线程${cur.rtPriority ? ' ✓' : ' 未启用'}${cur.resampling ? ' · 正在重采样' : ''}`,
+    `Rust engine: ${cur.device || 'default output'} · ${fmtKhz(cur.sampleRate)} · ${cur.channels}ch ${cur.sampleFormat} · ${cur.bufferFixed ? 'fixed' : 'default'} buffer ${cur.bufferFrames} frames (${(cur.latencyMs || 0).toFixed(1)} ms) · ring ${Math.round(cur.ringMs || 0)} ms · realtime thread${cur.rtPriority ? ' ✓' : ' off'}${cur.resampling ? ' · resampling' : ''}`);
+  const badge = $('#dubDevBadge');
+  if (badge) badge.textContent = `Rust · ${fmtKhz(cur.sampleRate)} · ${cur.bufferFrames}`;
+}
+
+/** 按当前设置打开（或重开）引擎 */
+async function engOpen() {
+  if (!ENG || eng.opening) return null;
+  if (dub && dub.active && dub.engine) return eng.status; // 对录进行中：不重开，避免打断序列
+  eng.opening = true;
+  try {
+    const cfg = {
+      device: state.settings.dubDevice == null || state.settings.dubDevice === '' ? null : Number(state.settings.dubDevice),
+      sampleRate: Number(state.settings.dubRate) || 44100,
+      bufferFrames: Number(state.settings.dubBuffer) || 512
+    };
+    const st = await ENG.open(cfg);
+    eng.toneOn = false;
+    engSetStatus(st);
+    if (eng.ready) ENG.setDsp(dspFromUi()).catch(() => {});
+  } catch (e) {
+    engSetStatus({ error: String(e && e.message ? e.message : e) });
+  }
+  eng.opening = false;
+  engRenderControls();
+  return eng.status;
+}
+
+function engRenderControls() {
+  const busy = !!(dub && dub.active);
+  ['#dubOut', '#dubRate', '#dubBuf', '#dubEngApply'].forEach(s => { const el = $(s); if (el) el.disabled = busy; });
+  const tb = $('#toneBtn');
+  if (tb) {
+    tb.disabled = busy || !eng.ready;
+    tb.textContent = eng.toneOn ? pick('停止测试音', 'Stop test tone') : pick('播放测试音', 'Play test tone');
+    tb.classList.toggle('primary', eng.toneOn);
+  }
+}
+
+const RATE_LABEL = r => r === 44100 ? '44.1 kHz' : r === 48000 ? '48 kHz' : r === 88200 ? '88.2 kHz' : r === 96000 ? '96 kHz'
+  : r === 176400 ? '176.4 kHz' : r === 192000 ? '192 kHz' : r === 32000 ? '32 kHz' : r === 22050 ? '22.05 kHz'
+  : r === 16000 ? '16 kHz' : r === 8000 ? '8 kHz' : r + ' Hz';
+
+/** 采样率下拉：按所选设备支持的范围填；缓冲下拉：同时显示对应毫秒数 */
+function engFillRates() {
+  const devSel = $('#dubOut'), rateSel = $('#dubRate'), bufSel = $('#dubBuf');
+  if (!rateSel || !bufSel) return;
+  const dev = eng.devices.find(d => String(d.index) === String(devSel.value)) || eng.devices.find(d => d.is_default) || eng.devices[0];
+  const rates = dev && dev.sampleRates && dev.sampleRates.length ? dev.sampleRates.slice() : [44100, 48000];
+  if (!rates.includes(44100)) rates.push(44100);
+  rates.sort((a, b) => a - b);
+  const want = Number(state.settings.dubRate) || 44100;
+  rateSel.innerHTML = rates.map(r => `<option value="${r}">${RATE_LABEL(r)}${r === 44100 ? pick(' · MD', ' · MD') : ''}</option>`).join('');
+  rateSel.value = rates.includes(want) ? String(want) : (rates.includes(44100) ? '44100' : String(rates[0]));
+  state.settings.dubRate = Number(rateSel.value);
+  const rate = Number(rateSel.value) || 44100;
+  bufSel.innerHTML = [128, 256, 512, 1024, 2048].map(f => `<option value="${f}">${f} ${pick('帧', 'fr')} · ${(f / rate * 1000).toFixed(1)} ms</option>`).join('');
+  const wantBuf = Number(state.settings.dubBuffer) || 512;
+  bufSel.value = [...bufSel.options].some(o => o.value === String(wantBuf)) ? String(wantBuf) : '512';
+  state.settings.dubBuffer = Number(bufSel.value);
+}
+
+/** 引擎模式：列出 CoreAudio 输出设备（带支持的采样率） */
+async function engRefreshOut() {
+  const sel = $('#dubOut');
+  try { eng.devices = await ENG.devices(); } catch (e) { eng.devices = []; }
+  sel.innerHTML = '<option value="">' + pick('（系统默认）', '(System default)') + '</option>' + eng.devices.map(d =>
+    `<option value="${d.index}">${esc(d.name)}${d.is_default ? pick(' · 系统默认', ' · system default') : ''} · ${d.channels}ch</option>`).join('');
+  const want = state.settings.dubDevice;
+  if (want != null && [...sel.options].some(o => o.value === String(want))) sel.value = String(want); else sel.value = '';
+  engFillRates();
+  const hint = $('#dubOutHint');
+  if (hint) {
+    hint.className = 'dub-hint';
+    hint.textContent = pick('采样率与缓冲由 Rust 引擎直接向 CoreAudio 申请；44.1 kHz 是 MD 光纤必须的时钟，源文件采样率不同会自动重采样锁定。',
+      'Sample rate and buffer are requested straight from CoreAudio by the Rust engine; 44.1 kHz is mandatory for MD optical, other source rates are resampled to lock onto it.');
+  }
+}
+
+/** 电平表 + 进度（引擎模式，20 Hz 轮询原子快照） */
+function engMeterTick(m) {
+  if (!m) return;
+  const pct = db => Math.max(0, Math.min(100, (db + 60) / 60 * 100));
+  $('#dubMeterL').style.width = pct(m.peakDb[0]) + '%';
+  $('#dubMeterR').style.width = pct(m.peakDb[1]) + '%';
+  $('#dubPeakL').textContent = fmtDb(m.peakDb[0]);
+  $('#dubPeakR').textContent = fmtDb(m.peakDb[1]);
+  $('#dubPeakL').style.color = m.peakDb[0] > -0.1 || m.clip > 0 ? 'var(--bad)' : '';
+  $('#dubPeakR').style.color = m.peakDb[1] > -0.1 || m.clip > 0 ? 'var(--bad)' : '';
+  if ($('#dubRmsL')) { $('#dubRmsL').textContent = fmtDb(m.rmsDb[0]); $('#dubRmsR').textContent = fmtDb(m.rmsDb[1]); }
+  if ($('#engClip')) { $('#engClip').textContent = m.clip; $('#engClip').classList.toggle('bad', m.clip > 0); }
+  if ($('#engGr')) $('#engGr').textContent = (m.limiterGrDb || 0).toFixed(1);
+  if ($('#engXrun')) { $('#engXrun').textContent = m.xruns; $('#engXrun').classList.toggle('bad', m.xruns > 0); }
+  if ($('#engBuf')) $('#engBuf').textContent = ((m.queuedFrames || 0) / ((eng.status && eng.status.sampleRate) || 44100) * 1000).toFixed(0);
+  if (dub && dub.active) {
+    const rate = (eng.status && eng.status.sampleRate) || 44100;
+    dub.elapsed = (m.frames || 0) / rate;
+    $('#dubElapsed').textContent = fmt(dub.elapsed);
+    $('#dubClock').textContent = fmt(dub.elapsed);
+    const denom = dub.budget || dubBudgetSec();
+    $('#dubProgFill').style.width = (denom ? Math.min(100, dub.elapsed / denom * 100) : 0) + '%';
+    if (dub.budget && dub.elapsed >= dub.budget) {
+      toast(pick('已到碟片安全余量，自动停止对录', 'Reached the disc safety margin — dubbing stopped'));
+      dubFinish();
+    }
+  }
+}
+
+function engPollStart() {
+  if (!ENG || eng.poll) return;
+  eng.poll = setInterval(async () => {
+    if (!ENG || !eng.ready) return;
+    try { const m = await ENG.meter(); if (m) engMeterTick(m); } catch (e) {}
+  }, 50);
+}
+function engPollStop() { if (eng.poll) { clearInterval(eng.poll); eng.poll = null; } }
+
+/** 测试音开关 */
+async function toneToggle(force) {
+  if (!ENG || !eng.ready) return;
+  const on = typeof force === 'boolean' ? force : !eng.toneOn;
+  const sel = $('#toneKind').value;
+  let kind = 'sine', freq = 1000;
+  if (sel === 'sine440') freq = 440; else if (sel === 'sine100') freq = 100; else if (sel === 'pink') kind = 'pink'; else if (sel === 'white') kind = 'white';
+  const level = Number($('#toneLvl').value);
+  try { await ENG.tone(on, kind, freq, isFinite(level) ? level : -20); } catch (e) { toast(pick('测试音失败：', 'Test tone failed: ') + (e && e.message ? e.message : e)); return; }
+  eng.toneOn = on;
+  engRenderControls();
+}
+
+/** 引擎事件：曲目边界（按已播样本数精确触发）/ 结束 / 错误 */
+function engOnItem(ev) {
+  if (!dub || !dub.active || !dub.engine) return;
+  const id = ev.id;
+  if (id === 'lead') {
+    dub.phase = 'lead';
+    dubSetStage(pick('引导中 · 现在按下 MD 机的 REC', 'Lead-in · press REC on the deck NOW'));
+    dubRender();
+    return;
+  }
+  if (id === 'gap') {
+    dub.phase = 'gap';
+    dubSetStage(pick('静音间隔 · MD 机在此打曲目记号', 'Silence gap · the deck marks the track here'));
+    dubRender();
+    return;
+  }
+  const i = dub.ids.indexOf(id);
+  if (i >= 0) dub.idx = i;
+  dub.phase = 'play';
+  setNow(id);
+  let stage = pick('正在对录 · 请在 MD 机上确认录音电平', 'Recording · check the deck level');
+  if (ev.resampled) stage += pick(` · ${fmtKhz(ev.sourceRate)} 已重采样到输出时钟`, ` · ${fmtKhz(ev.sourceRate)} resampled to output clock`);
+  dubSetStage(stage);
+  dubRender();
+}
+
+if (ENG) {
+  ENG.onEvent(ev => {
+    if (!ev || !ev.type) return;
+    if (ev.type === 'item') engOnItem(ev);
+    else if (ev.type === 'ended') {
+      if (dub && dub.active && dub.engine) {
+        toast(pick('专辑已全部播完 · 请在 MD 机上按 STOP 写入 TOC', 'Album finished — press STOP on the deck to write the TOC'));
+        dubFinish();
+      }
+    } else if (ev.type === 'error' && ev.message) {
+      toast(pick('引擎：', 'Engine: ') + ev.message);
+      eng.ready = false;
+      engSetStatus({ ...(eng.status || {}), error: ev.message });
+      engRenderControls();
+    }
+  });
+}
+
+/** 引擎模式：开始对录。整条序列（引导静音 + 曲目 + 曲间静音）一次性交给引擎，
+    静音段按样本数生成，曲目边界由音频线程按已播帧数回报，不受 JS 定时器抖动影响。 */
+async function dubStartEngine(ids) {
+  if (!eng.ready) { toast(pick('音频引擎未就绪，请检查输出设备与采样率', 'Audio engine is not ready — check the output device and sample rate')); return; }
+  const gapSec = Math.max(0, Number($('#dubGap').value) || 0);
+  const items = [{ id: 'lead', path: null, silenceSecs: 3 }];
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    const t = trackById(id);
+    let p = (t && t.srcPath) || '';
+    if (!p) { const f = await ensureFile(id); p = f ? nativePathOf(f) : ''; }
+    if (!p) { toast(pick('有曲目缺少本机路径，无法交给 Rust 引擎：', 'A track has no local path for the Rust engine: ') + (t ? t.title : id)); return; }
+    items.push({ id, path: p, silenceSecs: 0 });
+    if (i < ids.length - 1 && gapSec > 0) items.push({ id: 'gap', path: null, silenceSecs: gapSec });
+  }
+  try {
+    const stats = await window.mdNative.stat(items.filter(it => it.path).map(it => it.path));
+    const missing = stats.filter(st => !st.exists).length;
+    if (missing) { toast(pick(`有 ${missing} 首曲目文件已不在原位置，请先重新挂载`, `${missing} track file(s) are missing — remount them first`)); return; }
+  } catch (e) { /* stat 不可用时交给引擎报错 */ }
+  if (eng.toneOn) await toneToggle(false);
+  dub = Object.assign(dubDefaults(), { active: true, phase: 'lead', ids, gapSec, budget: dubBudgetSec(), engine: true, elapsed: 0 });
+  dubSetStage(pick('装载序列 · 即将开始引导', 'Loading sequence · lead-in next'));
+  dubRender();
+  engRenderControls();
+  try {
+    await ENG.load(items, 0);
+    await ENG.play();
+  } catch (e) {
+    toast(pick('启动对录失败：', 'Could not start dubbing: ') + (e && e.message ? e.message : e));
+    dubFinish();
+    return;
+  }
+  dubSetStage(pick('引导中 · 现在按下 MD 机的 REC', 'Lead-in · press REC on the deck NOW'));
+  dubRender();
+}
+
+/* ---------- 输出设备选择 ---------- */
+async function dubRefreshOut() {
+  if (engOn()) { await engRefreshOut(); return; }
+  const sel = $('#dubOut'), hint = $('#dubOutHint');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices || typeof audio.setSinkId !== 'function') {
+    sel.innerHTML = '<option value="">（系统默认）</option>';
+    hint.textContent = pick('当前浏览器不支持指定输出设备；请在系统声音设置里把默认输出改为光纤声卡。桌面版可在此直接选择。',
+      'This browser cannot pick an output device. Set the system default output to the optical sound card. The desktop app can pick it here.');
+    hint.className = 'dub-hint warn';
+    return;
+  }
+  try {
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    const outs = devs.filter(d => d.kind === 'audiooutput');
+    sel.innerHTML = '<option value="">（系统默认）</option>' + outs.map((d, i) => {
+      const label = d.label || pick(`输出设备 ${i + 1}`, `Output ${i + 1}`);
+      return `<option value="${esc(d.deviceId)}">${esc(label)}</option>`;
+    }).join('');
+    if (state.settings.dubOut && [...sel.options].some(o => o.value === state.settings.dubOut)) {
+      sel.value = state.settings.dubOut;
+    }
+    hint.textContent = pick('选择接光纤的那块声卡。切换后请用下方的电平表确认有信号。',
+      'Pick the sound card wired to the optical cable, then watch the meter below for signal.');
+    hint.className = 'dub-hint';
+  } catch (e) {
+    hint.textContent = pick('枚举输出设备失败，请改用系统声音设置。', 'Could not enumerate output devices — use the OS sound settings.');
+    hint.className = 'dub-hint warn';
+  }
+}
+
+/* ---------- 电平表（Web Audio 旁路分析，不改播放链路） ---------- */
+let meterCtx = null, anL = null, anR = null, meterRAF = null, peakL = 0, peakR = 0, holdUntil = 0;
+function dubEnsureMeter() {
+  if (anL && anR) return true;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !audio.captureStream || !audio.src) return false;   // 必须先有音频流
+  let ctx = null;
+  try {
+    ctx = meterCtx || new AC();
+    const stream = audio.captureStream();
+    if (!stream.getAudioTracks().length) return false;           // 尚未真正出声，下次再试
+    const src = ctx.createMediaStreamSource(stream);
+    const split = ctx.createChannelSplitter(2);
+    const l = ctx.createAnalyser(), r = ctx.createAnalyser();
+    l.fftSize = r.fftSize = 1024;
+    src.connect(split);
+    split.connect(l, 0); split.connect(r, 1);
+    // 静音汇点，只为让分析节点持续被拉取，不改变实际播放链路
+    const sink = ctx.createGain(); sink.gain.value = 0;
+    l.connect(sink); r.connect(sink); sink.connect(ctx.destination);
+    meterCtx = ctx; anL = l; anR = r;
+    meterLoop();
+    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    return true;
+  } catch (e) { return false; }
+}
+function meterPeak(an, buf) {
+  an.getFloatTimeDomainData(buf);
+  let p = 0;
+  for (let i = 0; i < buf.length; i++) { const a = Math.abs(buf[i]); if (a > p) p = a; }
+  return p;
+}
+function meterLoop() {
+  if (!anL) return;
+  meterRAF = requestAnimationFrame(meterLoop);
+  if (meterCtx.state === 'suspended') return;
+  const buf = new Float32Array(anL.fftSize);
+  const l = meterPeak(anL, buf), r = meterPeak(anR, buf);
+  const now = performance.now();
+  peakL = Math.max(l, peakL * (now > holdUntil ? 0.94 : 1));
+  peakR = Math.max(r, peakR * (now > holdUntil ? 0.94 : 1));
+  const toDb = v => v > 0.00002 ? (20 * Math.log10(v)).toFixed(1) : '-∞';
+  const pct = v => Math.max(0, Math.min(100, (20 * Math.log10(Math.max(v, 1e-6)) + 60) / 60 * 100));
+  $('#dubMeterL').style.width = pct(peakL) + '%';
+  $('#dubMeterR').style.width = pct(peakR) + '%';
+  $('#dubPeakL').textContent = toDb(peakL);
+  $('#dubPeakR').textContent = toDb(peakR);
+  const hot = peakL > 0.99 || peakR > 0.99;
+  $('#dubPeakL').style.color = hot ? 'var(--bad)' : '';
+  $('#dubPeakR').style.color = hot ? 'var(--bad)' : '';
+  if (now > holdUntil + 900) holdUntil = now;
+}
+
+/* ---------- 事件绑定 ---------- */
+$('#btnDub').addEventListener('click', async () => {
+  audio.pause();
+  $('#dubMask').hidden = false;
+  $('#dubGap').value = dubDefaults().gapSec;
+  $('#dubVol').value = state.settings.volume;
+  const db = state.settings.volume > 0 ? (20 * Math.log10(state.settings.volume)).toFixed(1) : '-∞';
+  $('#dubDb').textContent = db + ' dB';
+  if (engOn()) {
+    document.querySelectorAll('.eng-only').forEach(el => { el.hidden = false; });
+    const rr = $('#dubRmsRow'); if (rr) rr.hidden = false;
+    const vr = $('#dubVol') && $('#dubVol').closest('.dub-volrow'); if (vr) vr.hidden = true;
+    const vh = $('#dubVolHint'); if (vh) vh.hidden = true;
+    dspToUi(dspSaved());
+    engPollStart();
+    await dubRefreshOut();
+    await engOpen();
+    dubRender();
+    engRenderControls();
+    return;
+  }
+  dubRender();
+  dubRefreshOut();
+});
+$('#dubClose').addEventListener('click', () => {
+  $('#dubMask').hidden = true;
+  if (eng.toneOn) toneToggle(false);
+  engPollStop();
+});
+$('#dubMask').addEventListener('click', e => { if (e.target.id === 'dubMask') $('#dubMask').hidden = true; });
+$('#dubRefresh').addEventListener('click', dubRefreshOut);
+$('#dubOut').addEventListener('change', async e => {
+  if (engOn()) {
+    const id = e.target.value;
+    state.settings.dubDevice = id === '' ? null : Number(id);
+    saveState();
+    engFillRates();
+    await engOpen();
+    return;
+  }
+  const id = e.target.value;
+  try {
+    await audio.setSinkId(id);
+    state.settings.dubOut = id; saveState();
+    toast(pick('输出设备已切换', 'Output device switched'));
+  } catch (err) {
+    toast(pick('切换输出失败，请检查声卡权限', 'Could not switch output — check the sound card permission'));
+  }
+});
+$('#dubVol').addEventListener('input', e => {
+  const v = Number(e.target.value);
+  state.settings.volume = v;
+  audio.volume = v;
+  $('#vol').value = v;
+  $('#dubDb').textContent = (v > 0 ? (20 * Math.log10(v)).toFixed(1) : '-∞') + ' dB';
+  saveState();
+});
+$('#dubGap').addEventListener('change', e => {
+  const v = Math.max(0, Math.min(10, Number(e.target.value) || 0));
+  e.target.value = v;
+});
+$('#dubGapReset').addEventListener('click', () => {
+  $('#dubGap').value = Math.max(0.5, Number(state.settings.trackOverheadSec) || 1);
+});
+/* 引擎模式：采样率 / 缓冲 / 调音 / 测试音 */
+$('#dubRate').addEventListener('change', async () => {
+  state.settings.dubRate = Number($('#dubRate').value) || 44100;
+  saveState();
+  engFillRates();
+  await engOpen();
+});
+$('#dubBuf').addEventListener('change', async () => {
+  state.settings.dubBuffer = Number($('#dubBuf').value) || 512;
+  saveState();
+  await engOpen();
+});
+$('#dubEngApply').addEventListener('click', async () => { await engOpen(); toast(pick('已按所选设备 / 采样率 / 缓冲重开输出', 'Output reopened with the selected device / rate / buffer')); });
+(function bindDsp() {
+  const sec = $('#dubDspSec');
+  if (!sec) return;
+  sec.addEventListener('input', e => { if (e.target.matches('input[type=range], input[type=checkbox]')) dspPush(); });
+  sec.addEventListener('change', e => { if (e.target.matches('input[type=number]')) dspPush(); });
+  $('#dspReset').addEventListener('click', () => { dspToUi(dspDefault()); dspPush(); toast(pick('调音已重置为平直', 'Tone controls reset to flat')); });
+  $('#toneBtn').addEventListener('click', () => toneToggle());
+  $('#toneKind').addEventListener('change', () => { if (eng.toneOn) toneToggle(true); });
+  $('#toneLvl').addEventListener('input', () => {
+    $('#toneLvlV').textContent = Number($('#toneLvl').value).toFixed(1) + ' dBFS';
+    if (eng.toneOn) toneToggle(true);
+  });
+})();
+$('#dubStart').addEventListener('click', dubStart);
+$('#dubPause').addEventListener('click', () => {
+  if (!dub) return;
+  if (dub.phase === 'play') dubPause(); else if (dub.phase === 'paused') dubResume();
+});
+$('#dubStop').addEventListener('click', dubFinish);
+document.addEventListener('visibilitychange', () => {
+  // 切后台时暂停电平绘制，避免空转
+  if (document.visibilityState === 'hidden' && meterRAF) { cancelAnimationFrame(meterRAF); meterRAF = null; }
+  else if (document.visibilityState === 'visible' && anL && !meterRAF) meterLoop();
+  // 引擎模式：窗口不可见时停轮询省电；但对录进行中必须继续（进度/安全余量自动停靠它驱动）
+  if (document.visibilityState === 'hidden') { if (!(dub && dub.active)) engPollStop(); }
+  else if (engOn() && $('#dubMask') && !$('#dubMask').hidden) engPollStart();
+});
 
 /* ---------------- 事件：播放器 ---------------- */
 $('#btnPlay').onclick = togglePlay;

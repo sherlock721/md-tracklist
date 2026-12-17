@@ -1,0 +1,37 @@
+{
+  "appId": "cn.mddeck.tracklist",
+  "productName": "MD 刻录排曲",
+  "copyright": "Copyright © 2026",
+  "directories": {
+    "output": "dist-win"
+  },
+  "files": [
+    "**/*",
+    "!dist/**",
+    "!dist-new/**",
+    "!dist-final/**",
+    "!dist-win/**",
+    "!test/**",
+    "!scripts/**",
+    "!build/icon.iconset/**"
+  ],
+  "win": {
+    "target": [
+      {
+        "target": "nsis",
+        "arch": ["x64"]
+      }
+    ],
+    "icon": "build/icon.ico",
+    "artifactName": "MD-Tracklist-${version}-win-x64-setup.${ext}"
+  },
+  "nsis": {
+    "oneClick": false,
+    "perMachine": false,
+    "allowToChangeInstallationDirectory": true,
+    "createDesktopShortcut": true,
+    "createStartMenuShortcut": true,
+    "shortcutName": "MD 刻录排曲"
+  },
+  "electronVersion": "45.5.0"
+}

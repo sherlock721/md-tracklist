@@ -1,0 +1,20 @@
+[package]
+name = "md-tracklist"
+version = "2.0.0"
+edition = "2021"
+description = "MD 刻录排曲 · Rust 桌面版（Tauri 2 + md-engine）"
+license = "MIT"
+
+[[bin]]
+name = "md-tracklist"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rfd = "0.15"
+md-engine = { path = "../engine" }

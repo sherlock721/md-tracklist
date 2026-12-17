@@ -1,0 +1,17 @@
+[package]
+name = "md-engine"
+version = "2.0.0"
+edition = "2021"
+description = "MD 刻录排曲 · 对录台音频引擎（CoreAudio 直连 / DSP / 电平表）"
+license = "MIT"
+
+[dependencies]
+cpal = "0.15.3"
+symphonia = { version = "0.5.5", default-features = false, features = ["mp3", "flac", "wav", "pcm"] }
+rubato = "0.16.2"
+rtrb = "0.3.6"
+crossbeam-channel = "0.5"
+serde = { version = "1", features = ["derive"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+libc = "0.2"

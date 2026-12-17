@@ -3,3 +3,7 @@ desktop/node_modules/
 desktop/dist*/
 desktop/renderer/index.html
 desktop/build/icon.iconset/
+rust/target/
+rust/node_modules/
+rust/src-tauri/gen/
+rust/src-tauri/ui/index.html

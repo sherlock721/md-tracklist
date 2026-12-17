@@ -1,0 +1,14 @@
+{
+  "name": "md-tracklist-rust",
+  "version": "2.0.0",
+  "private": true,
+  "description": "MD 刻录排曲 · Rust 桌面版构建脚本",
+  "scripts": {
+    "sync": "node src-tauri/scripts/sync.js",
+    "dev": "tauri dev",
+    "build": "tauri build"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.9.0"
+  }
+}
