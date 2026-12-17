@@ -53,8 +53,53 @@ const CANDIDATE_RATES: [u32; 10] = [
     8000, 16000, 22050, 32000, 44100, 48000, 88200, 96000, 176400, 192000,
 ];
 
+/// Windows：cpal 的 WASAPI 后端把 IMMDeviceEnumerator 缓存在进程级 `OnceLock` 里，且只在
+/// 首次调用它的线程上做了 COM 初始化（STA）。从其他线程直接复用这个接口指针是未定义行为
+/// （在无音频设备的无头环境实测为 STATUS_ACCESS_VIOLATION）。因此 Windows 上把所有 cpal
+/// 调用（枚举、开流）集中到同一个专用线程上执行；macOS/Linux 直接调用。
+#[cfg(target_os = "windows")]
+fn on_audio_host<T, F>(f: F) -> T
+where
+    T: Send + 'static,
+    F: FnOnce() -> T + Send + 'static,
+{
+    use std::sync::{mpsc, OnceLock};
+    type Job = Box<dyn FnOnce() + Send>;
+    static TX: OnceLock<mpsc::Sender<Job>> = OnceLock::new();
+    let tx = TX.get_or_init(|| {
+        let (tx, rx) = mpsc::channel::<Job>();
+        std::thread::Builder::new()
+            .name("md-audio-host".into())
+            .spawn(move || {
+                while let Ok(job) = rx.recv() {
+                    job();
+                }
+            })
+            .expect("无法启动音频宿主线程");
+        tx
+    });
+    let (rtx, rrx) = mpsc::channel();
+    if tx.send(Box::new(move || {
+        let _ = rtx.send(f());
+    })).is_err() {
+        panic!("音频宿主线程已退出");
+    }
+    rrx.recv().expect("音频宿主线程没有返回结果")
+}
+
 /// 枚举所有输出设备及其支持的采样率
 pub fn output_devices() -> Vec<DeviceInfo> {
+    #[cfg(target_os = "windows")]
+    {
+        on_audio_host(enumerate_devices)
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        enumerate_devices()
+    }
+}
+
+fn enumerate_devices() -> Vec<DeviceInfo> {
     let host = cpal::default_host();
     let default_name = host.default_output_device().and_then(|d| d.name().ok());
     let mut out = Vec::new();
@@ -159,6 +204,27 @@ where
 /// 按请求打开输出流。`fill(&mut stereo_interleaved, frames)` 在音频线程里被调用，
 /// 必须填满 `frames * 2` 个 f32（L,R 交织）。
 pub fn build_output_stream<F, E>(
+    req: &StreamRequest,
+    rt_ok: Arc<AtomicBool>,
+    fill: F,
+    on_error: E,
+) -> Result<(Stream, StreamMeta), String>
+where
+    F: FnMut(&mut [f32], usize) + Send + 'static,
+    E: Fn(String) + Send + 'static,
+{
+    #[cfg(target_os = "windows")]
+    {
+        let req = req.clone();
+        on_audio_host(move || build_output_stream_impl(&req, rt_ok, fill, on_error))
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        build_output_stream_impl(req, rt_ok, fill, on_error)
+    }
+}
+
+fn build_output_stream_impl<F, E>(
     req: &StreamRequest,
     rt_ok: Arc<AtomicBool>,
     fill: F,
