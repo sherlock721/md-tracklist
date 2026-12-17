@@ -368,12 +368,45 @@ fn native_folder_exists(base_dir: String, folder_name: String) -> bool {
 
 #[tauri::command]
 fn native_reveal(path: String) -> bool {
-    std::process::Command::new("open").arg("-R").arg(&path).spawn().is_ok()
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open").arg("-R").arg(&path).spawn().is_ok()
+    }
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        let win_path = path.replace('/', "\\");
+        std::process::Command::new("explorer")
+            .raw_arg(format!("/select,\"{win_path}\""))
+            .spawn()
+            .is_ok()
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        let _ = path;
+        false
+    }
 }
 
 #[tauri::command]
 fn native_open(path: String) -> bool {
-    std::process::Command::new("open").arg(&path).spawn().is_ok()
+    #[cfg(target_os = "macos")]
+    {
+        std::process::Command::new("open").arg(&path).spawn().is_ok()
+    }
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        std::process::Command::new("explorer")
+            .raw_arg(format!("\"{}\"", path.replace('/', "\\")))
+            .spawn()
+            .is_ok()
+    }
+    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
+    {
+        let _ = path;
+        false
+    }
 }
 
 #[derive(Serialize)]
@@ -416,7 +449,8 @@ async fn native_read_file(path: String) -> Result<tauri::ipc::Response, String> 
 
 #[tauri::command]
 fn native_music_dir() -> String {
-    let home = std::env::var("HOME").unwrap_or_default();
+    // Windows 没有 HOME，用 USERPROFILE；macOS/Linux 用 HOME
+    let home = std::env::var("USERPROFILE").or_else(|_| std::env::var("HOME")).unwrap_or_default();
     let music = Path::new(&home).join("Music");
     if music.is_dir() {
         music.to_string_lossy().into_owned()

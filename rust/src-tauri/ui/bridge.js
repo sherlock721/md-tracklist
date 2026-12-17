@@ -88,7 +88,7 @@
 
   window.mdNative = {
     available: true,
-    platform: 'macos',
+    platform: /Mac/i.test(navigator.userAgent) ? 'macos' : 'windows',
     rust: true,
     engine,
     pathFor(file) { try { return (file && file.path) || ''; } catch (e) { return ''; } },

@@ -286,7 +286,19 @@ pub fn promote_current_thread(rate: u32, frames: u32) -> bool {
     unsafe { thread_policy_set(mach_thread_self(), THREAD_TIME_CONSTRAINT_POLICY, &mut policy, COUNT) == 0 }
 }
 
-#[cfg(not(target_os = "macos"))]
+/// Windows：把当前线程注册进 MMCSS 的 "Pro Audio" 任务（WASAPI 实时播放的标准做法）
+#[cfg(target_os = "windows")]
+pub fn promote_current_thread(_rate: u32, _frames: u32) -> bool {
+    #[link(name = "avrt")]
+    extern "system" {
+        fn AvSetMmThreadCharacteristicsW(task_name: *const u16, task_index: *mut u32) -> isize;
+    }
+    let mut name: Vec<u16> = "Pro Audio\0".encode_utf16().collect();
+    let mut idx: u32 = 0;
+    unsafe { AvSetMmThreadCharacteristicsW(name.as_mut_ptr(), &mut idx) != 0 }
+}
+
+#[cfg(not(any(target_os = "macos", target_os = "windows")))]
 pub fn promote_current_thread(_rate: u32, _frames: u32) -> bool {
     false
 }
