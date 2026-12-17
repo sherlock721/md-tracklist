@@ -28,17 +28,35 @@ jobs:
         with:
           workspaces: 'rust -> target'
 
-      - name: Build engine tests
+      - name: Engine tests (log captured)
+        id: tests
         working-directory: rust
-        run: cargo test -p md-engine
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          cargo test -p md-engine --no-fail-fast *> test.log
+          $code = $LASTEXITCODE
+          Get-Content test.log -Tail 80
+          Copy-Item test.log ../engine-test.log
+          exit $code
 
       - name: Build Tauri app (NSIS installer + exe)
+        id: build
         working-directory: rust
+        continue-on-error: true
+        shell: pwsh
         run: |
-          npm ci
-          npm run build
+          npm ci *> build.log
+          npm run build *> build2.log
+          $code = $LASTEXITCODE
+          Get-Content build2.log -Tail 60
+          Get-Content build.log -Tail 20
+          Copy-Item build.log ../build-npm.log -ErrorAction SilentlyContinue
+          Copy-Item build2.log ../build-tauri.log -ErrorAction SilentlyContinue
+          exit $code
 
-      - name: Collect artifacts (ASCII names for stable download URLs)
+      - name: Collect artifacts
+        if: steps.build.outcome == 'success'
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
@@ -58,9 +76,15 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             gh release create $tag --title 'MD 刻录排曲 2.0.0 · Windows x64' --notes 'Rust 2.0 desktop build for Windows x64. `setup.exe` = NSIS installer (per-user, WebView2 bootstrapper), `portable.exe` = single executable.'
           }
-          gh release upload $tag 'dist/MD-Tracklist-2.0.0-x64-setup.exe' 'dist/MD-Tracklist-2.0.0-x64-portable.exe' --clobber
+          $files = @()
+          if (Test-Path 'dist/MD-Tracklist-2.0.0-x64-setup.exe') { $files += 'dist/MD-Tracklist-2.0.0-x64-setup.exe' }
+          if (Test-Path 'dist/MD-Tracklist-2.0.0-x64-portable.exe') { $files += 'dist/MD-Tracklist-2.0.0-x64-portable.exe' }
+          foreach ($f in @('engine-test.log', 'build-npm.log', 'build-tauri.log')) { if (Test-Path $f) { $files += $f } }
+          if ($files.Count -gt 0) { gh release upload $tag @files --clobber }
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows-x64
-          path: dist/*
+      - name: Gate
+        if: steps.tests.outcome != 'success' || steps.build.outcome != 'success'
+        shell: pwsh
+        run: |
+          Write-Error "tests=${{ steps.tests.outcome }} build=${{ steps.build.outcome }} — see logs attached to release v2.0.0-win"
+          exit 1
