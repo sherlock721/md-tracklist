@@ -73,14 +73,24 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $tag = 'v2.0.0-win'
+          $title = 'MD 刻录排曲 2.0.0 · Rust 重写 + 专业对录台（Windows x64）'
+          $ok = ('${{ steps.tests.outcome }}' -eq 'success') -and ('${{ steps.build.outcome }}' -eq 'success')
           gh release view $tag *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create $tag --title 'MD 刻录排曲 2.0.0 · Windows x64' --notes 'Rust 2.0 desktop build for Windows x64. `setup.exe` = NSIS installer (per-user, WebView2 bootstrapper), `portable.exe` = single executable.'
+            gh release create $tag --title $title --notes-file rust/RELEASE_NOTES.md
+          } else {
+            gh release edit $tag --title $title --notes-file rust/RELEASE_NOTES.md
           }
           $files = @()
           if (Test-Path 'dist/MD-Tracklist-2.0.0-x64-setup.exe') { $files += 'dist/MD-Tracklist-2.0.0-x64-setup.exe' }
           if (Test-Path 'dist/MD-Tracklist-2.0.0-x64-portable.exe') { $files += 'dist/MD-Tracklist-2.0.0-x64-portable.exe' }
-          foreach ($f in @('engine-test.log', 'build-npm.log', 'build-tauri.log')) { if (Test-Path $f) { $files += $f } }
+          $logs = @('engine-test.log', 'build-npm.log', 'build-tauri.log')
+          if ($ok) {
+            # 成功时不把构建日志挂在发布页上（用户只需要安装包）
+            foreach ($f in $logs) { gh release delete-asset $tag $f --yes 2>$null | Out-Null }
+          } else {
+            foreach ($f in $logs) { if (Test-Path $f) { $files += $f } }
+          }
           if ($files.Count -gt 0) { gh release upload $tag @files --clobber }
 
       - name: Gate

@@ -8,7 +8,30 @@
 
 MD 碟片的容量不是按文件体积算的，而是**按时间**：SP 模式下 74 分钟碟就是 74:00，80 分钟碟就是 80:00。刻一张碟之前，你需要知道这一批曲子加起来够不够放——这个工具就是干这件事的。
 
-单文件、零依赖、纯原生 JS，双击就能用。
+**2.0 起桌面版已用 Rust 重写**（Tauri 2 + 自研音频引擎 `md-engine`）：macOS `.app` 从 254 MB 降到 **9.8 MB**，Windows 安装包从 115.7 MB 降到 **1.8 MB**；对录台升级为带采样率锁定、调音 DSP、测试音与电平表的专业对录台。网页版仍是单文件零依赖的 `index.html`，双击就能用。
+
+## 2.0 新特性：Rust 重写 + 专业对录台
+
+**体积**
+
+| | 旧 Electron 版 | Rust 2.0 |
+|---|---|---|
+| macOS `.app` | 254 MB（Electron Framework 占 250 MB，应用代码只有 1.5 MB） | **9.8 MB**（单可执行文件 9.2 MB） |
+| Windows 安装包 | 115.7 MB | **1.8 MB**（便携 exe 5.6 MB） |
+
+不再打包 Chromium / Node：界面跑在系统自带的 WebKit（macOS）/ WebView2（Windows 10/11）上；音频引擎是纯 Rust，LTO + strip，symphonia 只编 mp3 / flac / wav / pcm。
+
+**对录台（Rust 桌面版自动启用，网页版 / Electron 版回退到 `<audio>` 路径）**
+
+- **采样率 / 缓冲**：直接向 CoreAudio / WASAPI 申请输出；列出每块声卡支持的采样率，默认锁定 **44.1 kHz**（MD 光纤必须）；缓冲 128～2048 帧可选并显示毫秒延迟；IO 线程提为实时优先级（macOS 时间约束策略 / Windows MMCSS「Pro Audio」）
+- **重采样锁定**：48 kHz / 96 kHz 等源文件由 rubato 高质量 sinc 重采样到输出时钟，对录台标注「已重采样到输出时钟」
+- **调音台 DSP**（逐样本、热更新）：输入增益、输出增益、平衡 L↔R、三段参量 EQ（低架 / 峰值带 Q / 高架，±12 dB）、立体声联动限幅器（阈值 + 释放）
+- **测试音发生器**：1 kHz / 440 Hz / 100 Hz 正弦、粉红噪声、白噪声，电平 -40～0 dBFS 可调，用来把 MD 机 REC LEVEL 校到 -6～0 dB
+- **电平表与诊断**：峰值 + 峰值保持 + RMS（dBFS）、限幅衰减量、削波计数、欠载计数、环形缓冲水位
+- **样本级对录序列**：引导静音 3 s → 曲目 → 曲间静音整条交给引擎；静音按样本数生成，曲目边界由音频线程按已播帧数回报，不依赖 JS 定时器；进度取自引擎实际播出的帧数，暂停 / 继续无缝
+- **引擎内部**：symphonia 流式解码、无锁环形缓冲（rtrb）、独立控制线程，音频回调零分配零加锁
+
+**Windows 安装包**：[Releases · v2.0.0-win](https://github.com/sherlock721/md-tracklist/releases/tag/v2.0.0-win)（`setup.exe` 安装包 / `portable.exe` 便携版；未签名，SmartScreen 首次提示「更多信息 → 仍要运行」）。
 
 ![MD 刻录排曲 · 中文界面 · 暗色皮肤](docs/screenshots/zh-dark.png)
 
@@ -78,6 +101,7 @@ MD 碟片的容量不是按文件体积算的，而是**按时间**：SP 模式�
 
 **对录台（光纤 → MD 实时对录）**
 - 专辑面板点「对录台」，打开专门的对录控制台
+- Rust 桌面版另带采样率 / 缓冲选择、调音台 DSP、测试音、RMS / 削波 / 欠载诊断等专业功能，见上文「2.0 新特性」；以下为基础功能（网页版 / Electron 版同样具备）
 - **选择输出设备**：桌面版和 Chrome / Edge 可列出音频输出设备，直接选接光纤的那块声卡；浏览器不支持时用系统声音设置把默认输出改成光纤声卡
 - **电平峰值表**：L / R 双声道实时峰值（dBFS），接近 0 dB 会变红提醒削波
 - **输出电平**：数字增益滑块，与主播放器音量联动；数字光纤建议保持 0 dB，录音电平交给 MD 机上的 REC LEVEL
@@ -102,35 +126,30 @@ MD 碟片的容量不是按文件体积算的，而是**按时间**：SP 模式�
 - 剩余时间、纯音频时长、预留开销、占用百分比
 - 超容量时变红并提示"需要删掉约 X 分 X 秒"，如果换 80 分钟碟能放下会直接建议换碟
 
-## Rust 桌面版（v2，推荐）
+## Rust 桌面版：构建与实现
 
-`rust/` 目录是 2.0 版的 Rust 重写：Tauri 2 宿主 + 自研音频引擎 `md-engine`，界面仍是同一份 `index.html`（网页版 / Electron 版共用，构建前自动同步）。
+`rust/` 是 2.0 的 Rust 工程（cargo workspace）：
 
-- **体积**：`.app` 约 **9.8 MB**（单个 9.2 MB 可执行文件），直接用系统 WebKit 与 CoreAudio，不再打包 Chromium / Node 运行时（旧 Electron 版 255 MB，缩小约 26 倍）
-- **对录台换成 Rust 引擎**（`window.mdNative.engine` 存在时自动启用，网页版无引擎仍回退到 `<audio>`）：
-  - **输出设备 / 采样率 / 缓冲帧数** 直接向 CoreAudio 申请：下拉列出每块声卡支持的采样率，默认锁定 **44.1 kHz**（MD 光纤必须），缓冲 128～2048 帧可选并显示对应毫秒延迟；实时线程提权（`thread_policy_set` 时间约束策略）
-  - **重采样锁定**：源文件 48 kHz / 96 kHz 等由 rubato 高质量 sinc 重采样到输出时钟，对录台会标注「已重采样到输出时钟」
-  - **调音台 DSP**（逐样本、热更新）：输入增益 ±、输出增益 ±、平衡 L↔R、三段参量 EQ（低架 / 峰值带 Q / 高架，±12 dB）、立体声联动限幅器（阈值 / 释放时间，瞬时启动 + 指数释放）；设置随界面持久化
-  - **测试音发生器**：1 kHz / 440 Hz / 100 Hz 正弦、粉红噪声、白噪声，电平 -40～0 dBFS 可调，用来把 MD 机 REC LEVEL 校到 -6～0 dB
-  - **电平表与诊断**：峰值 + 峰值保持 + RMS（dBFS）、限幅衰减量、削波计数、欠载计数、环形缓冲水位；20 Hz 轮询原子快照，不阻塞音频线程
-  - **样本级对录序列**：引导静音 3 s → 曲目 → 曲间静音 → … 整条序列一次性交给引擎；静音段按**样本数**生成，曲目边界由音频线程按已播帧数回报，不依赖 JS 定时器；进度时钟取自引擎实际播出的帧数，暂停/继续无缝
-  - **解码**：symphonia 流式解 mp3 / flac / wav，内存占用恒定；无锁环形缓冲（rtrb）+ 独立控制线程，音频回调不做任何分配/加锁
-- **原生文件能力**：目录面板（rfd）、打包落盘、读文件（原始字节 IPC）、拖拽路径导入并记录 `srcPath`（重开自动恢复挂载）
+- `engine/`（`md-engine`）：cpal 直连 CoreAudio / WASAPI、symphonia 流式解码、rubato 重采样、rtrb 无锁环、DSP 调音链、电平表；音频回调零分配零加锁，独立控制线程负责解码与补数据
+- `src-tauri/`：Tauri 2 宿主，命令桥（设备枚举、引擎控制、rfd 目录面板、打包落盘、原始字节读文件、拖拽路径导入并记录 `srcPath`）+ `ui/bridge.js`（把 `mdNative` 与 `window.mdNative.engine` 暴露给界面）
+- 界面仍是根目录同一份 `index.html`，`src-tauri/scripts/sync.js` 在构建前同步并注入 `bridge.js`；无引擎的网页版 / Electron 版自动回退到 `<audio>` 路径
+- Windows 适配：所有 cpal 调用集中在专用线程（规避 WASAPI 枚举器的跨线程 COM 问题）、MMCSS「Pro Audio」、`explorer /select`
 
 ```bash
 cd rust
-npm install            # 只装 @tauri-apps/cli
-npm run build          # 产物：rust/target/release/bundle/macos/MD 刻录排曲.app
-cargo test -p md-engine   # 23 项引擎测试：DSP 数学、解码/重采样、真实设备端到端
+npm install               # 只装 @tauri-apps/cli
+npm run build             # macOS → rust/target/release/bundle/macos/MD 刻录排曲.app
+                          # Windows → rust/target/release/bundle/nsis/*.exe（见 src-tauri/tauri.windows.conf.json）
+cargo test -p md-engine   # macOS 23 项：DSP 数学、解码/重采样、真实声卡端到端
 ```
 
-自测（启动真实应用，走界面路径检查 29 项）：
+应用内自测（启动真实应用，走界面路径检查 29 项）：
 
 ```bash
 MD_SELFTEST=1 "rust/target/release/bundle/macos/MD 刻录排曲.app/Contents/MacOS/md-tracklist"
 ```
 
-旧的 Electron 版保留在 `desktop/`，与新界面共用同一份 `index.html`。
+Windows 安装包由 GitHub Actions（`.github/workflows/windows.yml`）在 `windows-latest` 上原生编译并发布到 Release `v2.0.0-win`。旧的 Electron 版保留在 `desktop/`，与新界面共用同一份 `index.html`。
 
 ## 用法
 
